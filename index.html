@@ -1083,12 +1083,9 @@ function onEmpaqueDone(){
 
 function onDespachoPalletDone(){
   paletasListasDespacho++;
-  // Intentar despachar paletas acumuladas a camiones estacionados en andenes
-  for (const a of andenesState){
-    if (a.estado === 1 && a.camion){
-      consumirPaletasParaCamion(a.camion);
-    }
-  }
+  // Las paletas van primero al camión que llegó antes al andén (antes iban siempre al andén 1 y el 2 quedaba sin cargar)
+  andenesState.filter(a => a.estado === 1 && a.camion).sort((x, y) => x.camion.tInicio - y.camion.tInicio)
+    .forEach(a => consumirPaletasParaCamion(a.camion));
 }
 
 function consumirPaletasParaCamion(c){
@@ -1116,8 +1113,15 @@ function verificarCamionesPorCambioN(){
   }
 }
 
+// Tiempo mínimo en el andén (maniobra, amarre y papeles). Sin él, con paletas acumuladas un andén despachaba varios
+// camiones por minuto: en la escena quedaban varios en camino al mismo andén y se trababan (atasco del 9-dic).
+const T_MIN_ANDEN = 6;
 function despacharCamion(c){
   if (c.estado !== "anden") return;
+  if (T < c.tInicio + T_MIN_ANDEN){
+    if (!c.despProgramado){ c.despProgramado = true; sc(c.tInicio + T_MIN_ANDEN, () => despacharCamion(c)); }
+    return;
+  }
   const a = andenesState[c.anden];
   if (a){ a.estado = 0; a.camion = null; }
   c.estado = "saliendo";
@@ -1252,7 +1256,7 @@ function simularTurno8h(){
   });
   colaPatio.forEach(c => {
     if (!c.malla) Escena.crearCamion(c);
-    const s = slotsPatio[c.slot] || { x:-28, z:11 };
+    const s = slotsPatio[c.slot] || { x:-28, z:14 };
     c.malla.position.set(s.x, 0, s.z);
     c.malla.rotation.y = s.z > 0 ? 0 : Math.PI;
     c.mov = null;
@@ -1755,7 +1759,9 @@ G.add(barrera);
 const slotsPatio = [];
 (function buildParqueo(){
   let n = 0;
-  for (const z of [11, -11]){
+  // Filas a 14 m del carril (antes 11): el que salía de reversa tocaba con la cola al de enfrente y los dos se
+  // esperaban (atasco del 9-dic). Ahora la cola del estacionado queda a 7,65 m del carril y la del que sale llega a 6,75 m.
+  for (const z of [14, -14]){
     for (const x of [-38, -31, -24, -17]){
       lineaPiso(0.22, 8.2, x - 2.1, z, 0xc8d0d8);
       lineaPiso(0.22, 8.2, x + 2.1, z, 0xc8d0d8);
@@ -2499,8 +2505,9 @@ const Escena = {
       g.add(pl);
     }
     // llega por la ruta pública (x = -97) desde el norte y gira hacia el portón
+    // aparece detrás del último que espera en la ruta (antes ocupaba el primer hueco y podía quedar delante de otros)
     let z0 = 70;
-    while (this.camiones.some(o => o !== c && o.malla && Math.abs(o.malla.position.x + 97) < 4 && Math.abs(o.malla.position.z - z0) < 12)) z0 += 12;
+    this.camiones.forEach(o => { if (o !== c && o.malla && Math.abs(o.malla.position.x + 97) < 4 && o.malla.position.z > 0) z0 = Math.max(z0, o.malla.position.z + 12); });
     g.position.set(-97, 0, z0);
     g.rotation.y = Math.PI;
     G.add(g);
@@ -2523,7 +2530,8 @@ const Escena = {
   // Si el camión todavía viene por la ruta pública, la nueva ruta empieza completando la entrada por el portón
   desdeEntrada(c, def){
     const p = this.posCam(c, def);
-    return p[0] < -88 ? [p, [-97, Math.min(p[1], 4)], [-90, 0], [-70, 0]] : [p];
+    // sobre la ruta pública es x < -93 (la ruta está en -97 y el portón en -90); con -88, uno ya adentro volvía a la ruta en contramano
+    return p[0] < -93 ? [p, [-97, Math.min(p[1], 4)], [-90, 0], [-70, 0]] : [p];
   },
   rutaCamionCola(c){
     const s = slotsPatio[c.slot] || { x:-28, z:0 };
@@ -2533,14 +2541,9 @@ const Escena = {
   turnos: 0,
   rutaCamionAnden(c, idx){
     c.turnoAnden = ++this.turnos;
-    // un camión ya despachado que todavía venía a este andén sale directo, sin entrar
-    this.camiones.forEach(o => {
-      if (o !== c && o.anden === idx && o.salirAlLlegar && o.malla){
-        o.salirAlLlegar = false; o.rutaSalida = true;
-        const ini = this.desdeEntrada(o, [-10, 0]);
-        this.moverCamion(o, ini.concat([[-10, 0], [-10, -30], [-14, -30], [-90, -30], [-97, -36], [-97, -150]]), 3.4);
-      }
-    });
+    // Un camión ya despachado que todavía venía a este andén sigue hasta el andén y sale por la ruta normal; el nuevo
+    // lo espera con la regla de relevo. Antes se lo hacía volver desde donde estaba, en contramano por el carril de
+    // entrada, y con varios andenes despachados seguidos se trababan en el cruce de x = -10 (atasco del 9-dic).
     const z = DOCK_Z[idx];
     const ini = this.desdeEntrada(c, [-44, 0]), p = ini[0];
     const desdePatio = ini.length === 1 && Math.abs(p[1]) > 3;
@@ -2866,7 +2869,7 @@ function huellasCamion(a, b, pa){ // pa: pose candidata [x, z, ry] de a, con 0,4
   }
   return true;
 }
-let retrocesosCamion = 0;
+let retrocesosCamion = 0, fantasmasCamion = 0, salidasDirectas = 0;
 function animarCamiones(dtMin){
   for (let idx = Escena.camiones.length - 1; idx >= 0; idx--){
     const c = Escena.camiones[idx];
@@ -2880,6 +2883,33 @@ function animarCamiones(dtMin){
       }
       continue;
     }
+    // Relevo de andén: no arranca hacia su andén mientras el camión anterior del mismo andén no haya salido y se haya
+    // alejado 18 m (si no, uno que sale del patio adelanta al anterior y se cruzan en la maniobra; atasco del 9-dic).
+    if (c.turnoAnden && !c.rutaSalida && m.prog === 0){
+      const previo = Escena.camiones.find(o => o !== c && o.malla && o.anden === c.anden && o.turnoAnden < c.turnoAnden &&
+        (!o.rutaSalida || Math.hypot(o.malla.position.x - 4.6, o.malla.position.z - DOCK_Z[c.anden]) < 18));
+      // Nadie espera el relevo parado en el carril central: tapaba a los que salen del patio. En el carril, si el
+      // anterior viene detrás (en el carril, en el patio o en la ruta) se intercambian los turnos; si va adelante, se
+      // espera al final del carril con la regla de relevo de abajo.
+      const enCarril = g => Math.abs(g.position.z) < 3 && g.position.x > -93 && g.position.x < -12;
+      if (previo && enCarril(c.malla)){
+        const adelante = previo.malla.position.x > c.malla.position.x; // la ruta (x = -97) queda siempre detrás
+        if (!previo.rutaSalida && !adelante){ const t = previo.turnoAnden; previo.turnoAnden = c.turnoAnden; c.turnoAnden = t; }
+      } else if (previo && c.estado === "saliendo"){
+        // El modelo ya lo despachó y sólo le faltaba llegar al andén: en vez de esperar el relevo (y tapar el patio o la
+        // ruta) sale de la escena. La animación acompaña al modelo; no lo atrasa (atasco del 9-dic).
+        Escena.borrarCamion(c); Escena.camiones.splice(idx, 1); salidasDirectas++; continue;
+      } else if (previo){ c.bloqueadoPor = previo; c.espera = (c.espera || 0) + dtMin; continue; }
+    }
+    // Zona de maniobra frente a los andenes, de a un camión en movimiento: la salida por x = -5 cruza la entrada de
+    // reversa a los otros andenes y dos camiones adentro se trababan (atasco del 9-dic). Espera el que va a entrar,
+    // o el que va a arrancar desde el andén, si otro ya se mueve adentro.
+    const enZona = g => g.position.x > -13 && Math.abs(g.position.z) < 22;
+    const x0z = c.malla.position.x, va = !enZona(c.malla) ? (!c.rutaSalida && x0z > -16 && Math.abs(c.malla.position.z) < 3) : m.prog === 0;
+    if (va){
+      const otro = Escena.camiones.find(o => o !== c && o.malla && o.mov && o.mov.prog > 0 && o.mov.prog < 1 && enZona(o.malla));
+      if (otro){ c.bloqueadoPor = otro; c.espera = (c.espera || 0) + dtMin; continue; }
+    }
     // Distancia de seguimiento, revisada en cada subpaso (a 60x un cuadro puede mover decenas de metros).
     // Un camión no entra a menos de 8 m de otro que tiene delante; si dos coinciden o se bloquean de frente,
     // pasa el de menor índice. El tope de 12 min de espera evita un atasco eterno.
@@ -2891,7 +2921,7 @@ function animarCamiones(dtMin){
       const r = puntoEnRuta(m.pts, prox);
       const x = r.pos.x, z = r.pos.y, x0 = c.malla.position.x, z0 = c.malla.position.z;
       const d = Math.hypot(x - x0, z - z0) || 1, fx = (x - x0) / d, fz = (z - z0) / d;
-      bloqueo = Escena.camiones.find((o, j) => {
+      bloqueo = c.fantasma ? null : Escena.camiones.find((o, j) => {
         if (o === c || !o.malla || o === c.ignorar) return false;
         const ex = o.malla.position.x - x0, ez = o.malla.position.z - z0, dist = Math.hypot(ex, ez);
         if (dist < 1) return j < idx;                       // coinciden: espera el de mayor índice
@@ -2907,7 +2937,10 @@ function animarCamiones(dtMin){
         const fw = (o.malla.position.x - x) * fx + (o.malla.position.z - z) * fz;
         const lat = Math.abs((o.malla.position.x - x) * fz - (o.malla.position.z - z) * fx);
         const dn = Math.hypot(o.malla.position.x - x, o.malla.position.z - z);
-        return (fw > -2 && fw < 13 && lat < 3.2 && (ex * fx + ez * fz) > 0)  // corredor de seguimiento (el camión mide 10,8 m)
+        // el corredor mira hasta el próximo vértice de la ruta (+3 m), no 13 m en línea recta: al salir del andén 0 veía
+        // como «delante» a un camión estacionado en el patio, aunque la ruta doblaba antes (atasco del 9-dic)
+        const sig = m.pts[Math.min(r.tramo + 1, m.pts.length - 1)], alcance = Math.min(13, Math.hypot(sig.x - x, sig.y - z) + 3);
+        return (fw > -2 && fw < alcance && lat < 3.2 && (ex * fx + ez * fz) > 0)  // corredor de seguimiento (el camión mide 10,8 m)
           || (dn < 5.5 && dn < dist && (ex * fx + ez * fz) > -0.3 * dist); // incorporación lateral en cruces
       }) || null;
       if (bloqueo) break;
@@ -2918,7 +2951,11 @@ function animarCamiones(dtMin){
       const maxG = 0.55 * Math.hypot(x - x0, z - z0), ry = c.malla.rotation.y + Math.max(-maxG, Math.min(maxG, dif));
       // Regla dura: nunca avanzar a una pose cuya huella (con 0,4 m de margen) toque la de otro camión.
       // Si ya se tocaban, sólo se permite el paso que los separa.
-      bloqueo = Escena.camiones.concat(camionLibre ? [camionLibre] : []).find(o => o !== c && o.malla && huellasCamion(c.malla, o.malla, [x, z, ry]) &&
+      // El de adelante no se frena por uno que viene detrás y ya lo espera: al girar, su cola rozaba el margen del
+      // otro y se esperaban los dos para siempre (atasco del 9-dic).
+      bloqueo = c.fantasma ? null : Escena.camiones.concat(camionLibre ? [camionLibre] : []).find(o => o !== c && o.malla &&
+        !(o.bloqueadoPor === c && (o.malla.position.x - x0) * fx + (o.malla.position.z - z0) * fz < 0) &&
+        huellasCamion(c.malla, o.malla, [x, z, ry]) &&
         (!huellasCamion(c.malla, o.malla, [x0, z0, c.malla.rotation.y]) ||
          Math.hypot(o.malla.position.x - x, o.malla.position.z - z) <= Math.hypot(o.malla.position.x - x0, o.malla.position.z - z0))) || null;
       if (bloqueo) break;
@@ -2927,6 +2964,10 @@ function animarCamiones(dtMin){
     }
     c.bloqueadoPor = bloqueo;
     c.espera = bloqueo ? (c.espera || 0) + dtMin : 0;
+    // Red de seguridad (como el teletransporte por espera de SUMO): un camión frenado por otro más de 10 min deja de
+    // respetar a los demás camiones hasta quedar libre de superposición. Así ningún bloqueo no previsto traba la fila.
+    if (bloqueo && c.espera > 10 && !c.fantasma){ c.fantasma = true; c.espera = 0; fantasmasCamion++; }
+    if (c.fantasma && !Escena.camiones.some(o => o !== c && o.malla && huellasCamion(c.malla, o.malla))) c.fantasma = false;
     // Destrabe de un bloqueo mutuo que dura más de 6 min: uno deja de aplicar las reglas de cortesía con el otro
     // (la regla dura sigue vigente) y el otro retrocede hasta 3 m por su ruta si ese lugar está libre.
     if (bloqueo && c.espera > 6 && bloqueo.bloqueadoPor === c && !bloqueo.ignorar){
