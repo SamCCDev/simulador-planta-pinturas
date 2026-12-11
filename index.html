@@ -338,6 +338,56 @@
   @media (pointer:coarse){button,.seg button,#bPa,#acciones button{min-height:44px}#pasos button{min-height:44px}.est{min-height:60px}}
 
 
+
+  /* Modo en vivo: tarjeta anclada a la máquina, efecto del cambio, cámaras y capas */
+  #relojProg{overflow:visible;position:relative}
+  #relojProg i{border-radius:3px}
+  #relojProg b.marca{position:absolute;top:-4px;width:3px;height:14px;margin-left:-1px;border-radius:2px;background:var(--fg);box-shadow:0 0 0 1.5px var(--pn)}
+  #relojProg b.marca.falla{background:var(--mal)}
+  #punto{position:fixed;z-index:12;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ac);border:2px solid #fff;
+    box-shadow:0 0 0 3px rgba(11,107,203,.28);pointer-events:none}
+  #punto[hidden],#tarjeta[hidden],#efecto[hidden]{display:none}
+  #tarjeta{position:fixed;z-index:13;width:316px;padding:12px 14px 12px;font-size:14px;
+    animation:entra 180ms var(--ease)}
+  #tarjeta h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+  #tarjeta .tCab{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  #tarjeta .tCab i{width:10px;height:10px;border-radius:50%;flex:none}
+  #tarjeta .tCab h2{flex:1}
+  #tCierra{min-height:44px;width:44px;padding:0;margin:-8px -8px -8px 0}
+  .tEstado{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--mu);font-size:13px}
+  .tChip{padding:2px 9px;border-radius:999px;border:1px solid var(--bd);background:#fff;font-weight:600;color:var(--fg);white-space:nowrap}
+  .tChip.trab{border-color:#f0b47a;color:var(--or)}.tChip.mal{border-color:#f0a19a;color:var(--mal)}.tChip.libre{border-color:#8fd0aa;color:var(--ok)}
+  .tFila{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;margin:6px 0}
+  .tFila label{font-weight:600;font-size:13px}.tFila output{font-variant-numeric:tabular-nums;color:var(--mu);font-size:13px}
+  .tFila input[type=range]{grid-column:1/-1;width:100%;min-height:32px;accent-color:var(--ac);margin:0}
+  .tBtns{display:flex;gap:6px;margin-top:6px}.tBtns button{flex:1;min-height:44px;padding:4px 6px;font-size:13px}
+  .tBtns button.mal{border-color:#f0a19a;color:var(--mal)}
+  .tSpark{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:13px}
+  .tSpark canvas{width:120px;height:28px;border-radius:4px;background:#fff;border:1px solid var(--bd-suave)}
+  .tSpark span{color:var(--mu)}.tSpark b{display:block;color:var(--fg);font-size:15px}
+  #efecto{position:fixed;right:12px;bottom:76px;z-index:11;width:min(360px,calc(100vw - 24px));padding:10px 12px;font-size:13.5px}
+  #efecto h3{margin:0 0 2px;font-size:13.5px}#efecto .efTit{color:var(--mu);margin:0 0 6px;font-size:12.5px}
+  .efGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .efGrid div{background:#fff;border:1px solid var(--bd-suave);border-radius:8px;padding:5px 8px}
+  .efGrid span{display:block;font-size:12px;color:var(--mu)}.efGrid b{font-size:17px;font-variant-numeric:tabular-nums}
+  .efGrid b.sube{color:var(--mal)}.efGrid b.baja{color:var(--ok)}
+  #efNota{margin:7px 0 0;font-size:12.5px;color:var(--alerta);line-height:1.35}
+  #efecto .tBtns{margin-top:6px}
+  #tarjeta #efecto,#tarjetaEfecto #efecto{position:static;width:auto;margin-top:10px;padding:8px 0 0;border:0;border-top:1px solid var(--bd-suave);border-radius:0;box-shadow:none;background:transparent}
+  #camaras{padding:6px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  #camaras .seg{box-shadow:none}#camaras .seg button{min-height:40px;padding:4px 10px}
+  #camaras button.tog{min-height:40px;padding:4px 10px}
+  #camaras button.tog[aria-pressed=true]{background:var(--fg);color:#fff;border-color:var(--fg)}
+  @media (pointer:coarse){#camaras .seg button,#camaras button.tog{min-height:44px}}
+  @media (prefers-reduced-motion:reduce){#tarjeta{animation:none}}
+  @media (max-width:600px){
+    #tarjeta{left:8px!important;right:8px;top:auto!important;bottom:122px;width:auto;max-height:calc(100dvh - var(--alto-barra) - 150px);overflow-y:auto}
+    #punto{display:none}
+    body.conTarjeta #izqAbajo{display:none}
+    #efecto{right:8px;left:8px;width:auto;bottom:122px}
+    #camaras{padding:4px 6px;gap:4px}#camaras .seg button{padding:4px 6px;font-size:13px}
+  }
+
   @media (max-width:1280px){
     #relojProg{display:none}
   }
@@ -498,7 +548,34 @@
   </div>
 </div>
 
+<div id="punto" hidden></div>
+<section id="tarjeta" class="vidrio" role="dialog" aria-label="Máquina seleccionada" hidden>
+  <div id="tarjetaCuerpo"></div>
+  <div id="tarjetaEfecto"></div>
+</section>
+<section id="efecto" class="vidrio" aria-live="polite" hidden>
+  <h3>Efecto del último cambio</h3>
+  <p class="efTit" id="efTit"></p>
+  <div class="efGrid">
+    <div><span>Espera antes</span><b id="efAntes">—</b></div>
+    <div><span>Espera ahora</span><b id="efAhora">—</b></div>
+    <div><span>Variación</span><b id="efVar">—</b></div>
+  </div>
+  <p id="efNota">Este turno tiene cambios en vivo: sus resultados ya no sirven para el informe ni para los intervalos de confianza.</p>
+  <div class="tBtns"><button id="efReiniciar" type="button">Reiniciar al estado base</button></div>
+</section>
 <div id="izqAbajo">
+  <div id="camaras" class="vidrio" role="group" aria-label="Cámaras y capas">
+    <div class="seg" role="group" aria-label="Cámara">
+      <button data-cam="general" class="on" title="Vista general de la planta">General</button>
+      <button data-cam="cuello" title="Enfoca el área con mayor utilización">Cuello</button>
+      <button data-cam="camion" title="Sigue a un camión">Camión</button>
+      <button data-cam="lote" title="Sigue a un lote entre áreas">Lote</button>
+    </div>
+    <button id="bDirector" class="tog" type="button" aria-pressed="false" title="Cambia sola de cámara cada pocos segundos">Director</button>
+    <button id="bCalor" class="tog" type="button" aria-pressed="true" title="Colorea cada área según su utilización">Calor</button>
+    <button id="bLotes" class="tog" type="button" aria-pressed="true" title="Muestra los lotes viajando de un área a otra">Lotes</button>
+  </div>
   <div id="leyenda" class="vidrio" aria-label="Leyenda de las luces de las máquinas">
     <b>Luz de cada máquina</b>
     <span><i style="background:var(--luz-libre)"></i>Libre</span>
@@ -1249,7 +1326,7 @@ function smpl(a){
     const q = a.par.nor;
     v = q.met === "tlc" ? sumaDoce() * q.sd + q.mu : Math.sqrt(-2 * Math.log(1 - r01())) * Math.cos(2 * Math.PI * r01()) * q.sd + q.mu;
   }
-  return Math.max(0.15, v);
+  return Math.max(0.15, v * (a.esc || 1)); // a.esc: factor de tiempo de servicio, sólo lo mueve el modo en vivo
 }
 
 function pdfOf(a){
@@ -1331,9 +1408,11 @@ function arr(i){
   go(i);
 }
 
+// Capacidad efectiva: los servidores configurados menos los caídos por una falla en vivo.
+const cap = i => Math.max(0, AR[i].c - (AR[i].caidos || 0));
 function go(i){
   const a = AR[i], s = S[i];
-  while (s.b < a.c && s.q.length){
+  while (s.b < cap(i) && s.q.length){
     up(i);
     const t0 = s.q.shift();
     s.w.push(T - t0);
@@ -1346,7 +1425,7 @@ function go(i){
       up(i);
       s.b--;
       s.dn++;
-      a.nx.forEach(([j, p]) => { if (p >= 1 || R() < p) arr(j); });
+      a.nx.forEach(([j, p]) => { if (p >= 1 || R() < p){ arr(j); viajeLote(i, j); } });
       if (i === 4) onEmpaqueDone();
       if (i === 6) onDespachoPalletDone();
       go(i);
@@ -1436,7 +1515,7 @@ function llegadaCamionDES(isInitial){
   }
   if (!isInitial){
     const lamProd = Math.max(0.25, AR[0].lam || 0.8);
-    const interCam = Math.max(2.0, CFG.paletasPorCamion / lamProd * 0.92);
+    const interCam = Math.max(2.0, CFG.paletasPorCamion / lamProd * 0.92) / (CFG.llegCam || 1);
     const dt = -interCam * Math.log(1 - Math.min(0.999999, R()));
     sc(T + dt, () => llegadaCamionDES(false));
   }
@@ -1523,9 +1602,11 @@ function registrarCamionLog(c, rechazado){
 }
 
 function smp(){
-  S.forEach(s => {
+  S.forEach((s, i) => {
     s.qs.push(s.q.length);
     if (s.qs.length > 600) s.qs.shift();
+    s.us.push(s.b / Math.max(1, AR[i].c)); // ocupación del minuto, para la miniatura de la tarjeta
+    if (s.us.length > 60) s.us.shift();
   });
   histColaPatio.push(colaPatio.length);
   histPatioMin.push(Math.round(T));
@@ -1554,12 +1635,13 @@ function programarFallaFork(){
 
 let fastForwarding = false;
 function resetSim(){
+  restaurarVivo();
   turnoAvisado = false;
   genUsados = 0; genDegenerado = false;
   R = SEMILLA === null && CFG_GEN.tipo === "mulberry" ? Math.random
     : crearGenerador(CFG_GEN.tipo, SEMILLA === null ? 1000 + Math.floor(Math.random() * 9e5) : SEMILLA, CFG_GEN.par);
   T = 0; ev = [];
-  S = AR.map(() => ({ q:[], b:0, w:[], s:[], g:[], dn:0, ar:0, bi:0, qi:0, lt:0, qs:[], mq:0 }));
+  S = AR.map(() => ({ q:[], b:0, w:[], s:[], g:[], dn:0, ar:0, bi:0, qi:0, lt:0, qs:[], mq:0, us:[] }));
   AR.forEach((a, i) => { if (a.lam != null) src(i); });
   smp();
 
@@ -1577,6 +1659,7 @@ function resetSim(){
   llegadaCamionDES(true);
   sc(4 + R() * 4, () => llegadaCamionDES(false));
   if (CFG.fallaFork) programarFallaFork();
+  limpiarViajes();
 }
 
 function stepDES(dtMin){
@@ -2892,6 +2975,37 @@ const Escena = {
   camiones: [],
   tomarSlot(){ const s = slotsPatio.find(x => x.libre); if (s){ s.libre = false; return s.n - 1; } return null; },
   liberarSlot(i){ if (i != null && slotsPatio[i]) slotsPatio[i].libre = true; },
+  // Pase único de maniobra (10-dic). Dentro de la nave y el patio (x > -52, z > -22) se mueve un solo camión a la vez; los
+  // demás esperan en la línea de espera (x = -52) o en su lugar, por orden de llegada. Con las reglas de cortesía por pares,
+  // dos camiones que salían a la vez de lugares enfrentados se trababan en el carril, y los ciclos de tres o más no tenían
+  // salida (medido: 233 de 270 corridas con algún camión detenido más de 5 min, hasta 140 min).
+  pase: null, tkSeq: 0,
+  // Quién impide que el camión c tome el pase, o null si nadie. Dos casos, los dos medidos el 10-dic: el lugar del patio que
+  // todavía ocupa el camión que sale (el modelo lo libera al asignar andén, pero el camión tarda en irse), y el camión
+  // anterior del mismo andén que sigue a menos de 18 m de él (si el que llega tomaba el pase antes, el anterior no podía
+  // salir y los dos se esperaban).
+  impedimento(c){
+    if (c.estado === "cola"){
+      const s = slotsPatio[c.slot];
+      return s && this.camiones.find(o => o !== c && o.malla && huellasCamion(null, o.malla, [s.x, s.z, s.z > 0 ? 0 : Math.PI])) || null;
+    }
+    if (c.rutaSalida || !c.turnoAnden) return null;
+    return this.camiones.find(o => o !== c && o.malla && o.anden === c.anden && o.turnoAnden < c.turnoAnden &&
+      (!o.rutaSalida || Math.hypot(o.malla.position.x - 4.6, o.malla.position.z - DOCK_Z[c.anden]) < 18)) || null;
+  },
+  // Devuelve null si c obtuvo el pase, o el camión que se lo impide.
+  pedirPase(c){
+    const h = this.pase;
+    if (h && h !== c && h.malla) return h;
+    c.tk = c.tk || ++this.tkSeq;
+    const motivo = this.impedimento(c);
+    if (motivo) return motivo;
+    const primero = this.camiones.filter(o => o.malla && o.tk && !o.pase && !this.impedimento(o)).sort((a, b) => a.tk - b.tk)[0];
+    if (primero && primero !== c) return primero;
+    this.pase = c; c.pase = true; c.tk = 0;
+    return null;
+  },
+  soltarPase(c){ if (this.pase === c) this.pase = null; c.pase = false; c.tk = 0; },
   setForkAveriado(f, on){
     if (!f) return;
     f.averiado = on;
@@ -2901,6 +3015,7 @@ const Escena = {
   resetCamionesYAndenes(){
     this.camiones.forEach(c => { if (c.malla) G.remove(c.malla); });
     this.camiones.length = 0;
+    this.pase = null;
     slotsPatio.forEach(s => s.libre = true);
     anden3Piezas.forEach(m => m.visible = CFG.andenesTotal >= 3);
     cintasAnden.forEach((c, idx) => c.visible = CFG.caidos.indexOf(idx) >= 0);
@@ -2977,6 +3092,7 @@ const Escena = {
   },
   borrarCamion(c){
     if (!c.malla) return;
+    this.soltarPase(c);
     G.remove(c.malla);
     c.malla = null;
   },
@@ -2991,7 +3107,9 @@ const Escena = {
   desdeEntrada(c, def){
     const p = this.posCam(c, def);
     // sobre la ruta pública es x < -93 (la ruta está en -97 y el portón en -90); con -88, uno ya adentro volvía a la ruta en contramano
-    return p[0] < -93 ? [p, [-97, Math.min(p[1], 4)], [-90, 0], [-70, 0]] : [p];
+    // Ya en el giro hacia el portón (x entre -96,5 y -93) sigue de frente: volver hasta x = -97 lo hacía retroceder contra el
+    // camión de atrás y los dos se esperaban (10-dic, 4 de 270 corridas a 5x).
+    return p[0] < -96.5 ? [p, [-97, Math.min(p[1], 4)], [-90, 0], [-70, 0]] : p[0] < -93 ? [p, [-90, 0], [-70, 0]] : [p];
   },
   rutaCamionCola(c){
     const s = slotsPatio[c.slot] || { x:-28, z:0 };
@@ -3001,6 +3119,10 @@ const Escena = {
   turnos: 0,
   rutaCamionAnden(c, idx){
     c.turnoAnden = ++this.turnos;
+    // Con el pase en la mano no se cambia de ruta hacia un andén cuyo camión anterior todavía no salió: ese camión necesita
+    // el pase para irse y los dos se esperaban (10-dic). Sigue a su lugar y toma la ruta del andén cuando el otro se vaya.
+    if (c.pase && this.impedimento(c)){ c.rutaPendiente = idx; return; }
+    c.rutaPendiente = null;
     // Un camión ya despachado que todavía venía a este andén sigue hasta el andén y sale por la ruta normal; el nuevo
     // lo espera con la regla de relevo. Antes se lo hacía volver desde donde estaba, en contramano por el carril de
     // entrada, y con varios andenes despachados seguidos se trababan en el cruce de x = -10 (atasco del 9-dic).
@@ -3019,9 +3141,11 @@ const Escena = {
     const p = this.posCam(c, [4.6, z]);
     this.moverCamion(c, [p, [-5, z], [-5, -30], [-14, -30], [-90, -30], [-97, -36], [-97, -150]], 3.4);
   },
+  // Sin lugar, el camión pasa de largo por la ruta pública: ya no entra al carril a dar la vuelta, donde tapaba a los que
+  // esperan el pase (10-dic).
   rutaCamionRechazo(c){
-    const ini = this.desdeEntrada(c, [-52, 0]);
-    this.moverCamion(c, ini.concat([[-56, -15], [-70, -30], [-90, -30], [-97, -36], [-97, -150]]), 3.0 + (ini.length > 1 ? 1 : 0));
+    const p = this.posCam(c, [-97, 70]);
+    this.moverCamion(c, [p, [-97, -36], [-97, -150]], (Math.abs(p[1] + 150)) / 80);
   }
 };
 
@@ -3377,9 +3501,11 @@ function animarCamiones(dtMin){
   for (let idx = Escena.camiones.length - 1; idx >= 0; idx--){
     const c = Escena.camiones[idx];
     if (!c.malla || !c.mov) continue;
+    if (c.rutaPendiente != null && !Escena.impedimento(c)) Escena.rutaCamionAnden(c, c.rutaPendiente);
     const m = c.mov;
     if (m.prog >= 1){
-      if (c.salirAlLlegar){ c.salirAlLlegar = false; Escena.rutaCamionSalida(c); continue; }
+      if (c.salirAlLlegar){ c.salirAlLlegar = false; Escena.rutaCamionSalida(c); continue; } // conserva el pase
+      Escena.soltarPase(c);
       if (c.estado === "saliendo" || c.estado === "rechazado"){
         Escena.borrarCamion(c);
         Escena.camiones.splice(idx, 1);
@@ -3404,38 +3530,24 @@ function animarCamiones(dtMin){
         Escena.borrarCamion(c); Escena.camiones.splice(idx, 1); salidasDirectas++; continue;
       } else if (previo){ c.bloqueadoPor = previo; c.espera = (c.espera || 0) + dtMin; continue; }
     }
-    // Zona de maniobra frente a los andenes, de a un camión en movimiento: la salida por x = -5 cruza la entrada de
-    // reversa a los otros andenes y dos camiones adentro se trababan (atasco del 9-dic). Espera el que va a entrar,
-    // o el que va a arrancar desde el andén, si otro ya se mueve adentro.
-    const enZona = g => g.position.x > -13 && Math.abs(g.position.z) < 22;
-    const x0z = c.malla.position.x, va = !enZona(c.malla) ? (!c.rutaSalida && x0z > -16 && Math.abs(c.malla.position.z) < 3) : m.prog === 0;
-    if (va){
-      const otro = Escena.camiones.find(o => o !== c && o.malla && o.mov && o.mov.prog > 0 && o.mov.prog < 1 && enZona(o.malla));
-      if (otro){ c.bloqueadoPor = otro; c.espera = (c.espera || 0) + dtMin; continue; }
-    }
     // Distancia de seguimiento, revisada en cada subpaso (a 60x un cuadro puede mover decenas de metros).
     // Un camión no entra a menos de 8 m de otro que tiene delante; si dos coinciden o se bloquean de frente,
     // pasa el de menor índice. El tope de 12 min de espera evita un atasco eterno.
     const adv = dtMin / m.dur;
     const pasos = Math.max(1, Math.ceil(adv * m.largo / 0.8));
-    let bloqueo = null;
+    let bloqueo = null, porPase = false;
     for (let k = 0; k < pasos && m.prog < 1; k++){
       const prox = Math.min(1, m.prog + adv / pasos);
       const r = puntoEnRuta(m.pts, prox);
       const x = r.pos.x, z = r.pos.y, x0 = c.malla.position.x, z0 = c.malla.position.z;
+      // Pase único: para entrar al interior (o moverse dentro) hay que tenerlo; si no, espera en la línea o en su lugar.
+      if (!c.pase && c.estado !== "rechazado" && !c.libre && x > -52 && z > -22 && (bloqueo = Escena.pedirPase(c))){ porPase = true; break; }
       const d = Math.hypot(x - x0, z - z0) || 1, fx = (x - x0) / d, fz = (z - z0) / d;
       bloqueo = c.fantasma ? null : Escena.camiones.find((o, j) => {
         if (o === c || !o.malla || o === c.ignorar) return false;
         const ex = o.malla.position.x - x0, ez = o.malla.position.z - z0, dist = Math.hypot(ex, ez);
         if (dist < 1) return j < idx;                       // coinciden: espera el de mayor índice
-        // relevo de andén: el que llega espera a que el que sale se aleje 18 m del andén
-        // relevo de andén: quien recibió el andén después espera a que el anterior se aleje 18 m de él
-        // (el que llega espera en el carril central; el que sale no cede ante uno posterior)
-        if (c.turnoAnden && o.turnoAnden && o.anden === c.anden){
-          if (!c.rutaSalida && o.turnoAnden < c.turnoAnden && Math.abs(z0) < 3 && x0 < -9 &&
-              Math.hypot(o.malla.position.x - 4.6, o.malla.position.z - DOCK_Z[c.anden]) < 18) return true;
-          if (c.rutaSalida && o.turnoAnden > c.turnoAnden) return false;
-        }
+        // (el relevo de andén lo resuelve el pase: Escena.impedimento)
         if (o.bloqueadoPor === c && j > idx) return false;  // bloqueo mutuo: pasa el de menor índice
         const fw = (o.malla.position.x - x) * fx + (o.malla.position.z - z) * fz;
         const lat = Math.abs((o.malla.position.x - x) * fz - (o.malla.position.z - z) * fx);
@@ -3464,9 +3576,17 @@ function animarCamiones(dtMin){
       if (bloqueo) break;
       m.prog = prox;
       c.malla.position.x = x; c.malla.position.z = z; c.malla.rotation.y = ry;
+      // el que sale hacia la ruta suelta el pase al dejar el interior
+      if (c.pase && c.rutaSalida && !(x > -52 && z > -22)) Escena.soltarPase(c);
     }
     c.bloqueadoPor = bloqueo;
     c.espera = bloqueo ? (c.espera || 0) + dtMin : 0;
+    c.esperaPase = porPase;
+    if (porPase) continue; // esperar el pase no es un bloqueo físico: las redes de seguridad no aplican
+    // Tampoco lo es esperar detrás de quien espera el pase (la cola de la ruta): sólo cuenta el bloqueo físico real
+    let colaPase = false;
+    for (let q = bloqueo, n = 0; q && n < 30 && !colaPase; q = q.bloqueadoPor, n++) colaPase = !!q.esperaPase;
+    if (colaPase){ c.espera = 0; continue; }
     // Red de seguridad (como el teletransporte por espera de SUMO): un camión frenado por otro más de 10 min deja de
     // respetar a los demás camiones hasta quedar libre de superposición. Así ningún bloqueo no previsto traba la fila.
     if (bloqueo && c.espera > 10 && !c.fantasma){ c.fantasma = true; c.espera = 0; fantasmasCamion++; }
@@ -3509,6 +3629,7 @@ function actualizarColasVisuales(){
 function enfocarArea(i){
   const [x0, z0, x1, z1] = AR[i].r;
   if (mode !== "ext") setMode("ext");
+  camSel = "general"; marcarCamara();
   setRoof(false); targetExt.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
   tY = -0.35; tP = 0.78; tR = Math.max(32, (x1 - x0) * 2.0);
 }
@@ -3517,6 +3638,7 @@ function enfocarArea(i){
    7. CÁMARA (EXTERIOR, VISTA EN PLANTA CENITAL, RECORRER WASD+RATÓN+E)
    ========================================================================= */
 let mode = "ext", roofOn = true;
+let camSel = "general", director = false, dirT = 0, camionSeg = null; // cámara elegida (sección 10)
 let ya = -0.52, pi = 0.56, rad = 148, tY = -0.52, tP = 0.56, tR = 148;
 let targetExt = new THREE.Vector3(4, 0, -8);
 let targetCur = new THREE.Vector3(4, 0, -8);
@@ -3531,6 +3653,7 @@ function setRoof(v){
 }
 
 function setMode(m){
+  camSel = "general"; marcarCamara();
   if (conducido && m !== "walk") bajarse(true);
   if (mode === "walk" && m !== "walk" && document.exitPointerLock){
     try { document.exitPointerLock(); } catch (_){}
@@ -3569,7 +3692,7 @@ function rotCam(dx, dy){
 let drag = false, dragDist = 0, lx = 0, ly = 0;
 const ray = new THREE.Raycaster(), mouseNDC = new THREE.Vector2();
 cv.addEventListener("mousedown", e => {
-  drag = true; dragDist = 0; lx = e.clientX; ly = e.clientY;
+  drag = true; dragDist = 0; lx = e.clientX; ly = e.clientY; dirT = Math.min(dirT, 0) - 15;
   if (mode === "walk" && cv.requestPointerLock){
     try { cv.requestPointerLock(); } catch (_){}
   }
@@ -3581,7 +3704,7 @@ addEventListener("mouseup", e => {
     ray.setFromCamera(mouseNDC, cam);
     const hits = ray.intersectObjects(floorHitMeshes, false);
     if (hits.length && hits[0].object.userData.areaIdx != null){
-      openPanel(hits[0].object.userData.areaIdx);
+      abrirTarjeta(hits[0].object.userData.areaIdx, hits[0].point);
     }
   }
   drag = false;
@@ -3622,7 +3745,7 @@ addEventListener("keydown", e => {
     }
   }
   if (k === "f" && mode === "walk") aparecerMontacargas();
-  if (k === "escape"){ cerrarModales(); cerrarAjustes(); cerrarMas(); $("popAreas").classList.remove("open"); }
+  if (k === "escape"){ cerrarTarjeta(); cerrarModales(); cerrarAjustes(); cerrarMas(); $("popAreas").classList.remove("open"); }
 });
 addEventListener("keyup", e => delete keys[e.key.toLowerCase()]);
 
@@ -3723,6 +3846,7 @@ function construirPestanaParametros(i){
     });
     inp.dataset.k = k;
     inputsMap[k] = inp;
+    inp.addEventListener("change", () => { if (!Number.isNaN(parseFloat(inp.value))) marcaPanel(i, label.split(" (")[0].toLowerCase() + " " + inp.value); });
     inp.oninput = () => {
       let v = parseFloat(inp.value);
       if (Number.isNaN(v) || v < min) return;
@@ -3737,6 +3861,7 @@ function construirPestanaParametros(i){
   // En Despacho y andén: paletas por camión N configurable
   if (i === 6){
     const inpN = el("input", { attrs:{ type:"number", step:"1", min:"2", max:"12", value:String(CFG.paletasPorCamion) } });
+    inpN.addEventListener("change", () => marcaPanel(i, "paletas por camión " + inpN.value));
     inpN.oninput = () => {
       const v = parseInt(inpN.value, 10);
       if (Number.isNaN(v) || v < 2 || v > 12) return;
@@ -3785,6 +3910,7 @@ function construirPestanaParametros(i){
         const val = k === "lam" && d === "exp" ? 1 / p.media : p[k];
         const inp = el("input", { attrs:{ type:"number", step:"0.01", value:String(+val.toFixed(4)) } });
         inps[k] = inp;
+        inp.addEventListener("change", () => marcaPanel(i, lbl.split(" (")[0].toLowerCase() + " " + inp.value));
         inp.oninput = () => {
           const v = parseFloat(inp.value);
           if (d === "exp" && k === "lam"){ p.media = 1 / v; if (v > 0) inps.media.value = +(1 / v).toFixed(4); }
@@ -3817,12 +3943,14 @@ function construirPestanaParametros(i){
     selDist.value = c.dist;
     syncExpLock();
     if (tab === 1) drawPanel();
+    marcaPanel(i, "ejemplo " + c.nombre.split(" · ")[0]);
     mostrarToast("Ejemplo cargado: " + c.nombre + (c.unidad !== "min" ? " (el simulador lo usa en minutos)." : "."));
     selCat.value = "";
   };
   p0.insertBefore(el("div", { cls:"campo renglon" }, el("label", { txt:"Ejemplos del catálogo (Tabla 3.18)" }), selCat), bloqueDist);
   syncExpLock();
   selDist.onchange = () => {
+    marcaPanel(i, "distribución " + selDist.options[selDist.selectedIndex].text);
     a.dist = selDist.value;
     syncExpLock();
     if (tab === 1) drawPanel();
@@ -3911,6 +4039,7 @@ function construirPestanaParametros(i){
     a.dist = "emp";
     a.mu = Math.max(0.15, m);
     a.sd = sdM;
+    marcaPanel(i, "datos cargados (" + vals.length + " valores)");
     selDist.value = "emp";
     syncExpLock();
     estadoCSV.className = "ok";
@@ -4179,6 +4308,7 @@ function construirAjustesRapidos(){
 function aplicarAjuste(id){
   const aj = AJUSTES_RAPIDOS.find(x => x.id === id) || AJUSTES_RAPIDOS[0];
   CFG.ajusteActual = aj.id;
+  vivoBase = null; // el escenario fija sus propios valores: no hay nada que restaurar
   CFG.andenesTotal = aj.andenes;
   CFG.forksTotal = aj.forks;
   CFG.caidos = aj.caidos.slice();
@@ -4635,7 +4765,7 @@ function actualizarLinea(){
   const iR = T >= 30 ? rho.indexOf(Math.max(...rho)) : -1, abierto = $("pan").classList.contains("open");
   document.querySelectorAll("#linea .est").forEach(b => {
     const i = +b.dataset.a, a = AR[i], s = S[i], txt = fmtN(rho[i], 0) + " %";
-    b.style.setProperty("--p", a.alarma ? "var(--luz-mal)" : s.b > 0 ? "var(--luz-trab)" : "var(--luz-libre)");
+    b.style.setProperty("--p", a.alarma || a.caidos ? "var(--luz-mal)" : s.b > 0 ? "var(--luz-trab)" : "var(--luz-libre)");
     b.classList.toggle("cuello", i === iR);
     b.classList.toggle("sel", abierto && i === cur);
     const em = b.querySelector("em"); if (em.textContent !== txt) em.textContent = txt;
@@ -4926,6 +5056,246 @@ function bajarse(forzado){
   if (!forzado) mostrarToast("Se bajó del vehículo.");
 }
 
+/* =========================================================================
+   10. MODO EN VIVO: tarjeta de máquina, cambios sin reiniciar, cámaras y capas (D1-D4, 10-dic)
+   Los cambios en vivo no reinician la corrida: siguen desde ese minuto, dejan una marca en el reloj y el turno queda
+   señalado como «con cambios» (sus resultados ya no sirven para el informe). «Reiniciar» vuelve al estado base.
+   ========================================================================= */
+let vivoBase = null, marcas = [], efecto = null;
+const CAPAS = { calor:true, lotes:true, auto:true, t:0, n:0 };
+const ESTADO_BASE = () => ({ ar:AR.map(a => ({ c:a.c, lam:a.lam, pf:a.pf, esc:a.esc || 1 })), llegCam:CFG.llegCam || 1 });
+function restaurarVivo(){
+  if (vivoBase){
+    AR.forEach((a, i) => { const b = vivoBase.ar[i]; a.c = b.c; a.lam = b.lam; a.pf = b.pf; a.esc = b.esc; if (WS[i] && WS[i].p.length !== Math.min(8, a.c)) rw(i); });
+    CFG.llegCam = vivoBase.llegCam; vivoBase = null;
+    if (cur >= 0) construirPestanaParametros(cur);
+  }
+  AR.forEach(a => { a.caidos = 0; });
+  marcas = []; efecto = null; pintarMarcas(); actualizarTarjeta(); actualizarEfecto();
+}
+const cuelloAhora = () => {
+  const rho = AR.map((a, i) => { up(i); return T > 0 ? S[i].bi / (a.c * T) : 0; });
+  return rho.indexOf(Math.max(...rho));
+};
+// Aplica un cambio sin reiniciar. i < 0: el efecto se mide en el cuello de ese momento.
+// persistente: el cambio viene del panel de parámetros, que es configuración y sobrevive al reinicio; sólo deja marca y efecto.
+function cambioVivo(i, txt, fn, tipo, persistente){
+  if (!vivoBase && !persistente) vivoBase = ESTADO_BASE();
+  const area = i >= 0 ? i : cuelloAhora(), s = S[area];
+  up(area);
+  efecto = { i:area, n0:s.w.length, antes:avg(s.w), t0:T, txt:txt + " · min " + Math.round(T) };
+  marcas.push({ t:T, txt:txt, tipo:tipo || "" });
+  fn();
+  pintarMarcas(); actualizarTarjeta(); actualizarEfecto(); colocarEfecto();
+  if (!persistente && cur >= 0 && $("pan").classList.contains("open")) construirPestanaParametros(cur);
+}
+function marcaPanel(i, txt){ if (T > 0) cambioVivo(i, "Panel: " + txt + " en " + CORTO[i], () => {}, "", true); }
+function pintarMarcas(){
+  const r = $("relojProg");
+  r.querySelectorAll("b.marca").forEach(b => b.remove());
+  marcas.forEach(m => { const b = el("b", { cls:"marca " + m.tipo, attrs:{ title:"Min " + Math.round(m.t) + ": " + m.txt } }); b.style.left = Math.min(100, 100 * m.t / TURNO_MIN) + "%"; r.appendChild(b); });
+}
+function servidorMas(i, d){
+  const a = AR[i], n = Math.max(1, Math.min(8, a.c + d));
+  if (n === a.c) return;
+  cambioVivo(i, (d > 0 ? "Servidor agregado en " : "Servidor quitado en ") + CORTO[i] + " (" + n + ")", () => { a.c = n; rw(i); go(i); });
+}
+function provocarFalla(i, min){
+  const a = AR[i];
+  cambioVivo(i, "Falla en " + CORTO[i] + " (" + min + " min)", () => {
+    a.caidos = Math.min(a.c, (a.caidos || 0) + 1);
+    sc(T + min, () => { a.caidos = Math.max(0, (a.caidos || 0) - 1); marcas.push({ t:T, txt:"Falla resuelta en " + CORTO[i], tipo:"fin" }); pintarMarcas(); go(i); });
+  }, "falla");
+}
+function cambiarValor(i, campo, v, txt){
+  cambioVivo(i, txt, () => { if (campo === "llegCam") CFG.llegCam = v; else AR[i][campo] = v; });
+}
+
+/* ----- Tarjeta anclada a la máquina ----- */
+let tarjetaI = -1; const tarjetaPt = new THREE.Vector3();
+const fN1 = v => fmtN(v, 1), fN2 = v => fmtN(v, 2);
+function abrirTarjeta(i, pt){
+  tarjetaI = i; tarjetaPt.copy(pt);
+  AR.forEach((a, k) => a.el.classList.toggle("sel", k === i));
+  const a = AR[i], T_ = $("tarjetaCuerpo");
+  const rango = (id, rot, min, max, step, val, alCambiar) => {
+    const inp = el("input", { id, attrs:{ type:"range", min, max, step, value:val, "aria-label":rot } });
+    inp.onchange = () => alCambiar(+inp.value);
+    inp.oninput = () => actualizarTarjeta(+inp.value, id);
+    return inp;
+  };
+  const fila = (id, rot, inp) => el("div", { cls:"tFila" }, el("label", { txt:rot, attrs:{ for:id } }), el("output", { id:id + "S" }), inp);
+  const cuerpo = [
+    el("div", { cls:"tCab" }, el("i", { attrs:{ style:"background:#" + a.k.toString(16).padStart(6, "0") } }), el("h2", { txt:a.n }),
+      el("button", { id:"tCierra", attrs:{ type:"button", "aria-label":"Cerrar la tarjeta" }, txt:"✕" })),
+    el("div", { cls:"tEstado" }, el("span", { id:"tChip", cls:"tChip" }), el("span", { id:"tCola" })),
+    el("div", { cls:"tFila" }, el("label", { txt:"Servidores" }), el("output", { id:"tSrvS" }),
+      el("div", { cls:"tBtns", style:{ gridColumn:"1/-1", margin:"0" } },
+        el("button", { id:"tMas", attrs:{ type:"button" }, txt:"Agregar servidor" }), el("button", { id:"tMenos", attrs:{ type:"button" }, txt:"Quitar uno" }))),
+    fila("tEsc", "Tiempo de servicio (factor)", rango("tEsc", "Factor del tiempo de servicio", 0.5, 2, 0.05, a.esc || 1, v => cambiarValor(i, "esc", v, "Tiempo de servicio ×" + fN2(v) + " en " + CORTO[i])))
+  ];
+  if (a.lam != null) cuerpo.push(fila("tLam", "Llegadas (lotes/min)", rango("tLam", "Llegadas de lotes por minuto", 0.1, 2, 0.05, a.lam, v => cambiarValor(i, "lam", v, "Llegadas " + fN2(v) + " lotes/min en " + CORTO[i]))));
+  if (i === 6) cuerpo.push(fila("tCam", "Llegada de camiones (factor)", rango("tCam", "Factor de llegada de camiones", 0.5, 2, 0.05, CFG.llegCam || 1, v => cambiarValor(i, "llegCam", v, "Camiones ×" + fN2(v)))));
+  cuerpo.push(fila("tPf", "Probabilidad de falla por lote", rango("tPf", "Probabilidad de falla por lote", 0, 0.3, 0.01, a.pf, v => cambiarValor(i, "pf", v, "Falla por lote " + fN2(v) + " en " + CORTO[i]))));
+  cuerpo.push(el("div", { cls:"tSpark" }, el("canvas", { id:"tSpark", attrs:{ width:"240", height:"56", "aria-label":"Ocupación de la última hora" } }), el("span", { id:"tRho" })));
+  cuerpo.push(el("div", { cls:"tBtns" }, el("button", { id:"tFalla", cls:"mal", attrs:{ type:"button" }, txt:"Provocar falla (15 min)" }), el("button", { id:"tParam", attrs:{ type:"button" }, txt:"Parámetros y datos" })));
+  T_.replaceChildren(...cuerpo);
+  $("tCierra").onclick = cerrarTarjeta;
+  $("tMas").onclick = () => servidorMas(i, 1);
+  $("tMenos").onclick = () => servidorMas(i, -1);
+  $("tFalla").onclick = () => provocarFalla(i, 15);
+  $("tParam").onclick = () => openPanel(i);
+  $("tarjeta").hidden = false; $("punto").hidden = false; document.body.classList.add("conTarjeta");
+  actualizarTarjeta(); colocarEfecto(); posicionarTarjeta();
+}
+function cerrarTarjeta(){
+  tarjetaI = -1; $("tarjeta").hidden = true; $("punto").hidden = true; document.body.classList.remove("conTarjeta");
+  AR.forEach((a, k) => a.el.classList.toggle("sel", $("pan").classList.contains("open") && k === cur));
+  colocarEfecto();
+}
+function actualizarTarjeta(valor, id){
+  if (tarjetaI < 0) return;
+  const i = tarjetaI, a = AR[i], s = S[i], c = cap(i), caido = a.caidos || 0;
+  const out = (k, t) => { const o = $(k); if (o && o.textContent !== t) o.textContent = t; };
+  const act = document.activeElement && document.activeElement.id;
+  const val = k => k === id ? valor : null;
+  const sync = (k, v, f) => { const r = $(k); if (!r) return; if (act !== k && r.value !== String(v)) r.value = v; out(k + "S", f(val(k) != null ? val(k) : +r.value)); };
+  sync("tEsc", a.esc || 1, v => "×" + fN2(v) + " · medido " + fN2(avg(s.s)) + " min");
+  sync("tLam", a.lam, v => fN2(v) + " /min");
+  sync("tCam", CFG.llegCam || 1, v => "×" + fN2(v));
+  sync("tPf", a.pf, v => fN2(v));
+  const chip = $("tChip"), mal = caido > 0, trab = s.b > 0;
+  chip.className = "tChip " + (mal ? "mal" : trab ? "trab" : "libre");
+  out("tChip", mal ? "En falla" : trab ? "Trabajando" : "Libre");
+  out("tCola", s.b + " de " + c + " en servicio · cola " + s.q.length + (s.w.length ? " · última espera " + fN1(s.w[s.w.length - 1]) + " min" : ""));
+  out("tSrvS", a.c + (caido ? " (" + caido + " caído)" : ""));
+  $("tMas").disabled = a.c >= 8; $("tMenos").disabled = a.c <= 1; $("tFalla").disabled = caido >= a.c;
+  const u = s.us, ult = u.slice(-60), media = ult.length ? ult.reduce((p, q) => p + q, 0) / ult.length : 0;
+  out("tRho", "");
+  const r = $("tRho"); r.replaceChildren(el("b", { txt:fN1(100 * media) + " %" }), "ocupación, última hora");
+  const cv2 = $("tSpark"), g = cv2.getContext("2d"), W = cv2.width, H = cv2.height;
+  g.clearRect(0, 0, W, H); g.strokeStyle = "#0b6bcb"; g.lineWidth = 2; g.beginPath();
+  ult.forEach((v, k) => { const x = ult.length < 2 ? 0 : k / (ult.length - 1) * (W - 4) + 2, y = H - 4 - v * (H - 8); k ? g.lineTo(x, y) : g.moveTo(x, y); });
+  g.stroke();
+}
+function posicionarTarjeta(){
+  if (tarjetaI < 0) return;
+  const t = $("tarjeta"), p = $("punto");
+  V.copy(tarjetaPt).project(cam);
+  const vis = V.z < 1 && mode !== "walk";
+  t.style.visibility = p.style.visibility = vis ? "" : "hidden";
+  if (!vis || innerWidth <= 600) return;
+  const x = (V.x * 0.5 + 0.5) * innerWidth, y = (-V.y * 0.5 + 0.5) * innerHeight, w = t.offsetWidth, h = t.offsetHeight;
+  p.style.left = x + "px"; p.style.top = y + "px";
+  const izq = x + 24 + w > innerWidth - 12;
+  t.style.left = Math.max(12, Math.min(innerWidth - w - 12, izq ? x - 24 - w : x + 24)) + "px";
+  const ef = $("efecto"), tope = !ef.hidden && ef.parentNode === document.body ? ef.getBoundingClientRect().top - 8 : innerHeight - 90;
+  t.style.top = Math.max(70, Math.min(tope - h, y - h / 2)) + "px"; // nunca encima del bloque Efecto
+}
+
+/* ----- Efecto de los cambios ----- */
+const mqMovil = matchMedia("(max-width:600px)");
+function colocarEfecto(){
+  const e = $("efecto"), dentro = mqMovil.matches && tarjetaI >= 0;
+  if (dentro && e.parentNode !== $("tarjetaEfecto")) $("tarjetaEfecto").appendChild(e);
+  else if (!dentro && e.parentNode !== document.body) document.body.appendChild(e);
+}
+mqMovil.addEventListener("change", colocarEfecto);
+function actualizarEfecto(){
+  const e = $("efecto");
+  if (!efecto){ e.hidden = true; return; }
+  e.hidden = false;
+  const s = S[efecto.i], nuevos = s.w.slice(efecto.n0), ok = nuevos.length >= 5 && efecto.n0 >= 5;
+  const ahora = avg(nuevos), antes = efecto.antes, v = ok && antes > 0 ? 100 * (ahora - antes) / antes : null;
+  $("efTit").textContent = efecto.txt + " · espera en " + CORTO[efecto.i];
+  $("efAntes").textContent = efecto.n0 >= 5 ? fN2(antes) + " min" : "sin base";
+  $("efAhora").textContent = nuevos.length >= 5 ? fN2(ahora) + " min" : "midiendo…";
+  const ev_ = $("efVar"), poca = ok && Math.max(antes, ahora) < 0.3; // con esperas de segundos el porcentaje sólo mide ruido
+  ev_.textContent = poca ? "sin espera" : v == null ? "—" : (v > 0 ? "+" : "") + fN1(v) + " %";
+  ev_.className = poca || v == null ? "" : v > 5 ? "sube" : v < -5 ? "baja" : "";
+}
+$("efReiniciar").onclick = () => { resetSim(); drawPanel(); actualizarResumenPlanta(); };
+
+/* ----- Cámaras (D2) ----- */
+function marcarCamara(){ document.querySelectorAll("#camaras [data-cam]").forEach(b => b.classList.toggle("on", b.dataset.cam === camSel)); }
+function lotesVivos(){ return viajes.length ? viajes[viajes.length - 1].m : (outQ.length ? outQ[0] : null); }
+function camionASeguir(){
+  if (camionSeg && Escena.camiones.includes(camionSeg) && camionSeg.malla && camionSeg.estado !== "rechazado") return camionSeg;
+  camionSeg = Escena.camiones.find(c => c.malla && c.estado !== "rechazado" && !c.libre) || null;
+  return camionSeg;
+}
+function ponerCamara(k){
+  setMode("ext"); camSel = k; marcarCamara();
+  if (k === "cuello"){ enfocarArea(cuelloAhora()); camSel = k; marcarCamara(); }
+  else if (k !== "general"){ setRoof(false); tR = 40; tP = 0.62; }
+}
+document.querySelectorAll("#camaras [data-cam]").forEach(b => b.onclick = () => { dirT = 0; ponerCamara(b.dataset.cam); });
+$("bDirector").onclick = () => { director = !director; $("bDirector").setAttribute("aria-pressed", String(director)); dirT = 99; };
+function objetivoSeguir(){
+  if (camSel === "camion"){ const c = camionASeguir(); return c && c.malla.position; }
+  if (camSel === "lote"){ const m = lotesVivos(); return m ? m.position : null; }
+  return null;
+}
+function dirigir(dt){
+  if (!director || mode === "walk") return;
+  dirT += dt;
+  if (dirT < 9) return;
+  dirT = 0;
+  const orden = ["cuello", "camion", "lote", "general"], hay = { cuello:true, general:true, camion:!!camionASeguir(), lote:!!lotesVivos() };
+  for (let k = 1; k <= orden.length; k++){
+    const n = orden[(orden.indexOf(camSel) + k) % orden.length];
+    if (hay[n]){ ponerCamara(n); return; }
+  }
+}
+
+/* ----- Calor por utilización y lotes que viajan (D4) ----- */
+const heat = AR.map(a => {
+  const [x0, z0, x1, z1] = a.r, m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 - 1, z1 - z0 - 1), new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false }));
+  m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0.22, (z0 + z1) / 2); m.visible = false; m.renderOrder = 2; G.add(m); return m;
+});
+const _hV = new THREE.Color(0x2ecc71), _hA = new THREE.Color(0xf2b01e), _hR = new THREE.Color(0xe5392b);
+function actualizarCalor(){
+  heat.forEach((m, i) => {
+    const u = S[i].us.slice(-15), o = u.length ? u.reduce((p, q) => p + q, 0) / u.length : 0, mal = (AR[i].caidos || 0) > 0;
+    m.visible = CAPAS.calor && (mode !== "walk");
+    if (!m.visible) return;
+    const t = mal ? 1 : o;
+    (t < 0.6 ? m.material.color.copy(_hV).lerp(_hA, t / 0.6) : m.material.color.copy(_hA).lerp(_hR, Math.min(1, (t - 0.6) / 0.4)));
+    m.material.opacity = 0.12 + 0.38 * t;
+  });
+}
+const viajes = [], GEO_LOTE = new THREE.BoxGeometry(1.2, 0.9, 1.2), MAT_LOTE = AR.map(a => new THREE.MeshStandardMaterial({ color:a.k, roughness:0.5 }));
+function viajeLote(i, j){
+  if (fastForwarding || !CAPAS.lotes || viajes.length >= 40 || !AR[i].c3) return;
+  const a = AR[i].c3, b = AR[j].c3, m = new THREE.Mesh(GEO_LOTE, MAT_LOTE[i]);
+  m.position.set(a.x, 1.5, a.z); G.add(m);
+  viajes.push({ m, ax:a.x, az:a.z, bx:b.x, bz:b.z, t:0, dur:Math.max(1.2, Math.hypot(b.x - a.x, b.z - a.z) / 14) });
+}
+function animarViajes(dt){
+  for (let k = viajes.length - 1; k >= 0; k--){
+    const v = viajes[k]; v.t += dt / v.dur;
+    if (v.t >= 1){ G.remove(v.m); viajes.splice(k, 1); continue; }
+    const e = v.t * v.t * (3 - 2 * v.t);
+    v.m.position.set(v.ax + (v.bx - v.ax) * e, 1.5 + Math.sin(Math.PI * v.t) * 2.2, v.az + (v.bz - v.az) * e);
+    v.m.rotation.y = v.t * 3;
+  }
+}
+function limpiarViajes(){ viajes.forEach(v => G.remove(v.m)); viajes.length = 0; }
+function capa(k, v){
+  CAPAS[k] = v; $(k === "calor" ? "bCalor" : "bLotes").setAttribute("aria-pressed", String(v));
+  if (k === "lotes" && !v) limpiarViajes();
+}
+$("bCalor").onclick = () => capa("calor", !CAPAS.calor);
+$("bLotes").onclick = () => capa("lotes", !CAPAS.lotes);
+// Si la animación va a menos de 10 FPS, las capas se apagan solas (medido en ventanas de 4 s con la corrida en marcha).
+function vigilarFPS(dt){
+  if (paused || !CAPAS.auto || !(CAPAS.calor || CAPAS.lotes)) { CAPAS.t = CAPAS.n = 0; return; }
+  CAPAS.t += dt; CAPAS.n++;
+  if (CAPAS.t < 4) return;
+  const fps = CAPAS.n / CAPAS.t; CAPAS.t = CAPAS.n = 0;
+  if (fps < 10){ capa("calor", false); capa("lotes", false); mostrarToast("Capas de calor y lotes apagadas: la animación iba a " + fmtN(fps, 0) + " FPS. Puede volver a encenderlas."); }
+}
+
 function frame(now){
   const dt = Math.min((now - t0) / 1000, 0.1);
   t0 = now;
@@ -4938,6 +5308,7 @@ function frame(now){
   if (!paused){
     stepDES(dtSim);
     animarFlujo(dtVis);
+    animarViajes(dtVis);
     // Montacargas y personas en pasos de 0,1 s como máximo: con pocos cuadros por segundo a 60x, un solo paso movía
     // 3,6 m el montacargas y 1,3 m a la persona, más que los radios con que se ven, y chocaban de frente (9-dic).
     const nSub = Math.max(1, Math.ceil(dtVis / 0.1));
@@ -4963,6 +5334,7 @@ function frame(now){
   } else {
     const k = 1 - Math.exp(-6 * dt);
     ya += (tY - ya) * k; pi += (tP - pi) * k; rad += (tR - rad) * k;
+    const seg = objetivoSeguir(); if (seg) targetExt.set(seg.x, 0, seg.z);
     targetCur.lerp(targetExt, k);
     cam.position.set(
       targetCur.x + rad * Math.cos(pi) * Math.sin(ya),
@@ -4973,6 +5345,7 @@ function frame(now){
   }
 
   colocarRotulos();
+  posicionarTarjeta(); dirigir(dt); vigilarFPS(dt);
 
   const wip = S.slice(0, 7).reduce((n, s) => n + s.q.length + s.b, 0);
   const ai = mode === "walk" ? areaAt() : -1;
@@ -4991,6 +5364,7 @@ function frame(now){
 
   acumRes += dt;
   if (acumRes > 0.35){
+    actualizarCalor(); actualizarTarjeta(); actualizarEfecto();
     actualizarResumenPlanta();
     acumRes = 0;
   }
