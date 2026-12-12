@@ -508,6 +508,7 @@
     <li data-paso="area"><button><span>Abrir un área y revisar sus datos<small>Toque una estación en la línea de arriba</small></span></button></li>
     <li data-paso="turno"><button><span>Simular el turno completo<small>Acelera a 60x; se pausa sola al terminar</small></span></button></li>
     <li data-paso="replicas"><button><span>Correr réplicas e intervalos<small>Laboratorio, paso 4</small></span></button></li>
+    <li data-paso="montecarlo"><button><span>Estimar una probabilidad con Monte Carlo<small>Laboratorio, paso 0</small></span></button></li>
   </ol>
   <button id="guiaEmpezar" class="prim"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Empezar la guía</button>
 </section>
@@ -637,10 +638,13 @@
     <button id="labX" aria-label="Cerrar laboratorio">Cerrar</button>
   </div>
   <div id="labTabs" role="tablist" aria-label="Pasos del laboratorio">
+    <button data-p="6" role="tab" aria-selected="false">0 · Monte Carlo</button>
     <button data-p="0" class="on" role="tab" aria-selected="true">1 · Generador</button>
     <button data-p="1" role="tab" aria-selected="false">2 · Pruebas</button>
     <button data-p="2" role="tab" aria-selected="false">3 · Variables</button>
     <button data-p="3" role="tab" aria-selected="false">4 · Réplicas</button>
+    <button data-p="4" role="tab" aria-selected="false">5 · Condicional</button>
+    <button data-p="5" role="tab" aria-selected="false">6 · Dependencia y varianza</button>
   </div>
   <div id="labBody">
     <section id="lp0">
@@ -678,6 +682,49 @@
       <div id="labRes"></div>
       <div id="labEsc"></div>
     </section>
+    <section id="lp4" hidden>
+      <p class="nota">Unidad 4.5. Sea T el tiempo de servicio de un lote y A el área que lo atiende. Con los lotes de todas las réplicas del último escenario se comprueba que E[T] = Σ P(A = i)·E[T | A = i] y que Var(T) = E[Var(T | A)] + Var(E[T | A]).</p>
+      <div class="labAcc"><button id="labCond" class="prim">Calcular con el último escenario</button><span id="labCondEst" class="nota" role="status"></span></div>
+      <div id="labCondRes"></div>
+    </section>
+    <section id="lp6" hidden>
+      <p class="nota">Unidades 1.1 y 1.2. Monte Carlo estima una probabilidad con números r_i: cada r_i produce un tiempo de servicio T = F⁻¹(r_i), y la fracción de veces que T supera el umbral estima P(T &gt; t₀). Se contrasta con el valor exacto de la acumulada de la distribución del área. Los r_i salen del generador del paso 1 con su semilla (o 2026).</p>
+      <div class="labGrid">
+        <div class="campo"><label for="labMArea">Área</label><select id="labMArea"></select></div>
+        <div class="campo"><label for="labMT0">Umbral t₀ (min)</label><input id="labMT0" type="number" step="0.1" value="3"></div>
+        <div class="campo"><label for="labMN">Réplicas Monte Carlo n</label><input id="labMN" type="number" min="100" max="200000" step="100" value="20000"></div>
+      </div>
+      <div class="labAcc"><button id="labMC" class="prim">Estimar P(T &gt; t₀)</button><span id="labMCEst" class="nota" role="status"></span></div>
+      <div id="labMCRes"></div>
+      <h3 class="labH">Qué es entrada, salida y estado en este modelo</h3>
+      <div id="clasifVars">
+    
+    <p><b>Entradas</b> (las fija usted): llegadas λ a Recepción, distribución y parámetros del tiempo de servicio de cada área, servidores por área, probabilidad de falla por lote, paletas por camión N, falla del montacargas, generador de números y semilla.</p>
+    <p><b>Estado</b> (cambia durante la corrida): reloj, lotes en cola y en servicio de cada área, servidores caídos, camiones en el patio, andenes ocupados y paletas en el almacén.</p>
+    <p><b>Salidas</b> (lo que se mide): paletas y camiones despachados, ingresos, utilización ρ, cola Lq, espera Wq y cola máxima de cada área.</p>
+  </div>
+    </section>
+    <section id="lp5" hidden>
+      <p class="nota">Unidades 5.3 y 5.4. Los números r_i salen del generador del paso 1 con su semilla (o 2026). Sirve para ver cómo se genera una pareja de variables dependientes y cómo bajan la variancia las técnicas del curso.</p>
+      <h3 class="labH">Variables dependientes: Molienda y Envasado</h3>
+      <div class="labGrid">
+        <div class="campo"><label for="labRho">Correlación pedida ρ</label><input id="labRho" type="number" min="-0.99" max="0.99" step="0.05" value="0.6"></div>
+        <div class="campo"><label for="labNPar">Parejas n</label><input id="labNPar" type="number" min="100" max="20000" step="100" value="5000"></div>
+      </div>
+      <div class="labAcc"><button id="labDep" class="prim">Generar las parejas</button><span id="labDepEst" class="nota" role="status"></span></div>
+      <div class="labTabla"><table id="labDepTab" class="momentos"></table></div>
+      <h3 class="labH">Reducción de varianza al estimar un tiempo medio</h3>
+      <div class="labGrid">
+        <div class="campo"><label for="labVArea">Área</label><select id="labVArea"></select></div>
+        <div class="campo"><label for="labVN">Evaluaciones n por experimento (par)</label><input id="labVN" type="number" min="10" max="1000" step="2" value="100"></div>
+        <div class="campo"><label for="labVReps">Experimentos</label><input id="labVReps" type="number" min="20" max="1000" step="10" value="200"></div>
+      </div>
+      <div class="labAcc"><button id="labVar" class="prim">Comparar las técnicas</button><span id="labVarEst" class="nota" role="status"></span></div>
+      <div id="labVarRes"></div>
+      <h3 class="labH">Variable de control sobre las réplicas</h3>
+      <div class="labAcc"><button id="labCtrl" class="prim">Aplicar al último escenario</button><span id="labCtrlEst" class="nota" role="status"></span></div>
+      <div id="labCtrlRes"></div>
+    </section>
   </div>
 </aside>
 
@@ -702,6 +749,15 @@
       <canvas id="h1" width="360" height="185"></canvas>
       <div class="formula" id="formulaDist"></div>
       <table id="tablaMomentos" class="momentos"></table>
+      <div class="nota" id="notaAR" hidden></div>
+      <div id="bloqueFGM" hidden>
+        <div class="nota" id="notaFGM"></div>
+        <table id="tablaFGM" class="momentos"></table>
+      </div>
+      <div id="bloqueChi" hidden>
+        <div class="nota" id="notaChi"></div>
+        <table id="tablaChi" class="momentos"></table>
+      </div>
       <div class="nota">Tiempo de espera en cola observado (min).</div>
       <canvas id="h2" width="360" height="175"></canvas>
     </div>
@@ -845,7 +901,9 @@ function parInicial(m, s){
     exp:{ media:m },
     uni:{ a:Math.max(0.1, m - Math.sqrt(3) * s), b:m + Math.sqrt(3) * s },
     wei:{ alfa:al, beta:m / Gam(1 + 1 / al), gama:0 },
-    erl:{ k:Math.max(1, Math.round((m / s) ** 2)), lam:1 / m }
+    erl:{ k:Math.max(1, Math.round((m / s) ** 2)), lam:1 / m },
+    poi:{ lam:m },
+    bin:(() => { const q = Math.min(0.95, Math.max(0.05, 1 - s * s / m)), n = Math.max(Math.round(m / q), Math.ceil(m / 0.95)); return { n, p:m / n }; })()
   };
 }
 // Parámetros de la normal asociada a la lognormal (Tabla 3.18).
@@ -865,6 +923,8 @@ function momentos4(d, p){
     return [p.gama + p.beta * g1, p.beta * Math.sqrt(v), (g3 - 3 * g1 * g2 + 2 * g1 ** 3) / v ** 1.5, (g4 - 4 * g1 * g3 + 6 * g1 * g1 * g2 - 3 * g1 ** 4) / (v * v) - 3];
   }
   if (d === "erl") return [1 / p.lam, 1 / (p.lam * Math.sqrt(p.k)), 2 / Math.sqrt(p.k), 6 / p.k];
+  if (d === "poi") return [p.lam, Math.sqrt(p.lam), 1 / Math.sqrt(p.lam), 1 / p.lam];
+  if (d === "bin"){ const q = 1 - p.p, v = p.n * p.p * q; return [p.n * p.p, Math.sqrt(v), (q - p.p) / Math.sqrt(v), (1 - 6 * p.p * q) / v]; }
   return null;
 }
 // Media y desviación teóricas de la distribución elegida (alimentan el Excel y los resúmenes).
@@ -879,12 +939,15 @@ function errorParametros(d, p){
   if (d === "uni") return ![p.a, p.b].every(ok) || p.a < 0 ? "a no puede ser negativo." : (p.b <= p.a ? "b debe ser mayor que a." : "");
   if (d === "wei") return !ok(p.alfa) || p.alfa <= 0 ? "La forma α debe ser mayor que 0." : (!ok(p.beta) || p.beta <= 0 ? "La escala β debe ser mayor que 0." : (!ok(p.gama) || p.gama < 0 ? "La localización γ no puede ser negativa." : ""));
   if (d === "erl") return !Number.isInteger(p.k) || p.k < 1 || p.k > 50 ? "k debe ser un entero entre 1 y 50." : (!ok(p.lam) || p.lam <= 0 ? "λ debe ser mayor que 0." : "");
+  if (d === "poi") return !ok(p.lam) || p.lam <= 0 || p.lam > 100 ? "λ debe estar entre 0 y 100 (minutos)." : "";
+  if (d === "bin") return !Number.isInteger(p.n) || p.n < 1 || p.n > 200 ? "n debe ser un entero entre 1 y 200." : (!ok(p.p) || p.p <= 0 || p.p >= 1 ? "p debe estar entre 0 y 1 (sin los extremos)." : "");
   return "";
 }
 // Fórmula del generador con los valores actuales, como en el catálogo (r_i uniforme en (0, 1)).
 function formulaDist(d, p){
   const f = v => +(+v).toFixed(4);
   if (d === "uni") return "U_i = " + f(p.a) + " + (" + f(p.b) + " − " + f(p.a) + ")·r_i";
+  if (d === "tri" && p.met === "ar") return "Aceptación-rechazo: X = " + f(p.min) + " + " + f(p.max - p.min) + "·r₁; se acepta si r₂ ≤ f(X)/f(c), con f(c) = 2/(b − a) = " + f(2 / (p.max - p.min)) + "; si no, se descartan r₁ y r₂ y se repite";
   if (d === "tri"){ const fc = (p.moda - p.min) / (p.max - p.min);
     return "Si r_i ≤ (c−a)/(b−a) = " + f(fc) + ": T_i = " + f(p.min) + " + √((b−a)(c−a)·r_i); si no: T_i = " + f(p.max) + " − √((b−a)(b−c)(1−r_i))"; }
   if (d === "nor") return p.met === "tlc"
@@ -893,6 +956,8 @@ function formulaDist(d, p){
   if (d === "exp") return "E_i = −(1/λ)·ln(1−r_i), con λ = " + f(1 / p.media) + " → E_i = −" + f(p.media) + "·ln(1−r_i)";
   if (d === "wei") return "W_i = " + (p.gama ? f(p.gama) + " + " : "") + f(p.beta) + "·(−ln(1−r_i))^(1/" + f(p.alfa) + ")";
   if (d === "erl") return "ER_i = −(1/(k·λ))·ln(Π_{j=1}^{" + p.k + "} (1−r_j)), con k = " + p.k + " y λ = " + f(p.lam);
+  if (d === "poi") return "X = k mínimo con Π_{j=1}^{k+1} r_j < e^(−λ) = " + f(Math.exp(-p.lam)) + ", con λ = " + f(p.lam) + " (tiempo en minutos enteros)";
+  if (d === "bin") return "X = Σ_{j=1}^{" + p.n + "} B_j, con B_j = 1 si r_j ≤ p = " + f(p.p) + " y 0 si no (tiempo en minutos enteros)";
   if (d === "log"){ const { sN, mN } = logNormalAsociada(p);
     return "LN_i = exp(N_i), N_i = (Σ_{j=1}^{12} r_j − 6)·σ_N + μ_N; σ_N = √ln(1+σ²/μ²) = " + f(sN) + ", μ_N = ln(μ²/√(μ²+σ²)) = " + f(mN); }
   return "";
@@ -1307,6 +1372,12 @@ function smpl(a){
   let v;
   if (d === "emp" && a.emp && a.emp.length){
     v = a.emp[Math.floor(R() * a.emp.length)];
+  } else if (d === "tri" && p.met === "ar"){
+    // Aceptación-rechazo: X = a + (b − a)·r₁ se acepta si M·r₂ ≤ f(X), con M = f(c) = 2/(b − a) (la moda).
+    const { min:lo, moda:c, max:hi } = p, fx = x => x < c ? (x - lo) / (c - lo || 1e-9) : (hi - x) / (hi - c || 1e-9);
+    a.arN = a.arN || 0; a.arA = a.arA || 0;
+    do { v = lo + (hi - lo) * r01(); a.arN++; } while (r01() > fx(v));
+    a.arA++;
   } else if (d === "tri"){
     const { min:lo, moda:c, max:hi } = p, u = r01(), F = (c - lo) / (hi - lo);
     v = u <= F ? lo + Math.sqrt((hi - lo) * (c - lo) * u) : hi - Math.sqrt((hi - lo) * (hi - c) * (1 - u));
@@ -1322,16 +1393,148 @@ function smpl(a){
   } else if (d === "erl"){
     let pr = 1; for (let j = 0; j < p.k; j++) pr *= 1 - r01();
     v = -Math.log(pr) / (p.k * p.lam);
+  } else if (d === "poi"){
+    const L = Math.exp(-p.lam); let pr = r01(); v = 0;
+    while (pr >= L){ pr *= r01(); v++; }
+  } else if (d === "bin"){
+    v = 0; for (let j = 0; j < p.n; j++) if (r01() <= p.p) v++;
   } else {
     const q = a.par.nor;
     v = q.met === "tlc" ? sumaDoce() * q.sd + q.mu : Math.sqrt(-2 * Math.log(1 - r01())) * Math.cos(2 * Math.PI * r01()) * q.sd + q.mu;
   }
+  if (d === "poi" || d === "bin") return v * (a.esc || 1); // conteo exacto; go() lo lleva a 0,15 min como mínimo para programarlo
   return Math.max(0.15, v * (a.esc || 1)); // a.esc: factor de tiempo de servicio, sólo lo mueve el modo en vivo
 }
 
+// ---------- Función generadora de momentos ----------
+// M(t) se desarrolla como serie de Taylor en t = 0 con el álgebra de series truncadas (orden 4); los momentos
+// salen de las derivadas M⁽ᵏ⁾(0) = k!·c_k, sin diferencias numéricas.
+const SN = 5;
+const sCero = () => new Array(SN).fill(0);
+const sMul = (a, b) => { const c = sCero(); for (let i = 0; i < SN; i++) for (let j = 0; i + j < SN; j++) c[i + j] += a[i] * b[j]; return c; };
+const sExpC = c => { const e = sCero(); let f = 1; for (let k = 0; k < SN; k++){ if (k) f *= k; e[k] = c ** k / f; } return e; }; // e^(c·t)
+function sExpS(a){ const e = sCero(); e[0] = Math.exp(a[0]); for (let k = 1; k < SN; k++){ for (let j = 1; j <= k; j++) e[k] += j * a[j] * e[k - j]; e[k] /= k; } return e; }
+function sInv(a){ const b = sCero(); b[0] = 1 / a[0]; for (let k = 1; k < SN; k++){ for (let j = 1; j <= k; j++) b[k] -= a[j] * b[k - j]; b[k] /= a[0]; } return b; }
+function sPot(a, n){ let r = sCero(); r[0] = 1; for (let i = 0; i < n; i++) r = sMul(r, a); return r; }
+const sDesp = (a, m) => a.slice(m).concat(new Array(m).fill(0)); // divide entre t^m (el numerador debe empezar en t^m)
+// Serie de M(t) y texto de su fórmula; null si la distribución no tiene forma cerrada útil.
+function fgmSerie(d, p){
+  const f = v => +(+v).toFixed(4);
+  if (d === "nor"){ const a = sCero(); a[1] = p.mu; a[2] = p.sd * p.sd / 2; return { c:sExpS(a), txt:"M(t) = exp(μt + σ²t²/2), μ = " + f(p.mu) + ", σ² = " + f(p.sd * p.sd) }; }
+  if (d === "exp"){ const a = sCero(); a[0] = 1; a[1] = -p.media; return { c:sInv(a), txt:"M(t) = 1/(1 − t/λ) = 1/(1 − " + f(p.media) + "·t)" }; }
+  if (d === "erl"){ const a = sCero(); a[0] = 1; a[1] = -1 / (p.k * p.lam); return { c:sPot(sInv(a), p.k), txt:"M(t) = (1 − t/(kλ))^(−k), k = " + p.k + ", kλ = " + f(p.k * p.lam) }; }
+  if (d === "uni"){ const n = sCero(); const eb = sExpC(p.b), ea = sExpC(p.a); for (let k = 0; k < SN; k++) n[k] = (eb[k] - ea[k]) / (p.b - p.a);
+    return { c:sDesp(n, 1), txt:"M(t) = (e^(bt) − e^(at))/((b − a)·t), a = " + f(p.a) + ", b = " + f(p.b) }; }
+  if (d === "tri"){ const { min:a, moda:c, max:b } = p; if (!(a < c && c < b)) return null;
+    const ea = sExpC(a), ec = sExpC(c), eb = sExpC(b), n = sCero(), q = 2 / ((b - a) * (c - a) * (b - c));
+    for (let k = 0; k < SN; k++) n[k] = q * ((b - c) * ea[k] - (b - a) * ec[k] + (c - a) * eb[k]);
+    return { c:sDesp(n, 2), txt:"M(t) = 2[(b−c)e^(at) − (b−a)e^(ct) + (c−a)e^(bt)] / ((b−a)(c−a)(b−c)·t²)" }; }
+  if (d === "poi"){ const a = sExpC(1); a[0] = 0; for (let k = 1; k < SN; k++) a[k] *= p.lam; return { c:sExpS(a), txt:"M(t) = exp(λ(e^t − 1)), λ = " + f(p.lam) }; }
+  if (d === "bin"){ const a = sExpC(1).map(v => v * p.p); a[0] += 1 - p.p; return { c:sPot(a, p.n), txt:"M(t) = (1 − p + p·e^t)^n, n = " + p.n + ", p = " + f(p.p) }; }
+  return null;
+}
+// Momentos que salen de las derivadas en cero: [M′(0), M″(0), M‴(0), media, varianza].
+function momentosFGM(d, p){
+  const s = fgmSerie(d, p); if (!s) return null;
+  const m1 = s.c[1], m2 = 2 * s.c[2], m3 = 6 * s.c[3];
+  return { txt:s.txt, m1, m2, m3, media:m1, var:m2 - m1 * m1 };
+}
+// ---------- Esperanza y varianza condicionales (Laboratorio, paso 5) ----------
+// T = tiempo de servicio de un lote; A = el área que lo atiende. Con n_i, Σx y Σx² por área (todas las réplicas):
+// E[T] = Σ P(A=i)·E[T|A=i]  y  Var(T) = E[Var(T|A)] + Var(E[T|A]).
+function condicional(filas){
+  const n = AR.map(() => 0), s1 = AR.map(() => 0), s2 = AR.map(() => 0);
+  filas.forEach(f => f.serv.forEach((u, i) => { n[i] += u.n; s1[i] += u.sum; s2[i] += u.sq; }));
+  const N = n.reduce((t, v) => t + v, 0), areas = AR.map((a, i) => { const m = n[i] ? s1[i] / n[i] : 0; return { i, n:n[i], p:n[i] / N, m, v:n[i] ? s2[i] / n[i] - m * m : 0 }; });
+  const act = areas.filter(a => a.n > 0), Edir = s1.reduce((t, v) => t + v, 0) / N, Vdir = s2.reduce((t, v) => t + v, 0) / N - Edir * Edir;
+  const Eley = act.reduce((t, a) => t + a.p * a.m, 0), EVar = act.reduce((t, a) => t + a.p * a.v, 0), VarE = act.reduce((t, a) => t + a.p * (a.m - Eley) ** 2, 0);
+  return { N, areas:act, Edir, Eley, Vdir, EVar, VarE, Vley:EVar + VarE };
+}
+// ---------- Dependencia y reducción de varianza (Laboratorio, paso 6) ----------
+// Cuantil (inversa de la acumulada) de las distribuciones que lo permiten; null en las demás.
+function qOf(d, p){
+  if (d === "exp") return u => -p.media * Math.log(1 - u);
+  if (d === "uni") return u => p.a + (p.b - p.a) * u;
+  if (d === "wei") return u => p.gama + p.beta * (-Math.log(1 - u)) ** (1 / p.alfa);
+  if (d === "nor") return u => p.mu + p.sd * invPhi(u);
+  if (d === "log"){ const { sN, mN } = logNormalAsociada(p); return u => Math.exp(mN + sN * invPhi(u)); }
+  if (d === "tri"){ const { min:a, moda:c, max:b } = p, F = (c - a) / (b - a); return u => u <= F ? a + Math.sqrt(u * (b - a) * (c - a)) : b - Math.sqrt((1 - u) * (b - a) * (b - c)); }
+  return null;
+}
+const acot = u => Math.min(1 - 1e-12, Math.max(1e-12, u));
+// Pares (X₁, X₂) normales con la correlación pedida: Box-Muller da dos normales independientes por cada dos r_i,
+// y X₂ = μ₂ + σ₂·(ρ·Z₁ + √(1 − ρ²)·Z₂).
+function paresCorrelacionados(rs, rho, a1, a2){
+  const n = Math.floor(rs.length / 2), x1 = [], x2 = [];
+  for (let i = 0; i < n; i++){
+    const rad = Math.sqrt(-2 * Math.log(acot(rs[2 * i]))), z1 = rad * Math.cos(2 * Math.PI * rs[2 * i + 1]), z2 = rad * Math.sin(2 * Math.PI * rs[2 * i + 1]);
+    x1.push(a1.mu + a1.sd * z1); x2.push(a2.mu + a2.sd * (rho * z1 + Math.sqrt(1 - rho * rho) * z2));
+  }
+  return { x1, x2, r:correlacion(x1, x2) };
+}
+function correlacion(x, y){
+  const n = x.length, mx = x.reduce((t, v) => t + v, 0) / n, my = y.reduce((t, v) => t + v, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++){ sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; }
+  return sxy / Math.sqrt(sxx * syy);
+}
+const mediaDe = v => v.reduce((t, x) => t + x, 0) / v.length;
+const sdDe = v => { const m = mediaDe(v); return Math.sqrt(v.reduce((t, x) => t + (x - m) ** 2, 0) / (v.length - 1)); };
+// Estima la media de q(U) con cuatro técnicas; cada «experimento» gasta n evaluaciones de q y se repite `reps` veces.
+// Devuelve, por técnica, la media de las estimaciones y su desviación entre experimentos (esa desviación es la que baja).
+function reduccionVarianza(rs, q, n, reps){
+  const u = k => acot(rs[k]), est = { crudo:[], antitetico:[], estratificado:[], control:[] };
+  for (let e = 0; e < reps; e++){
+    const o = e * n, us = Array.from({ length:n }, (_, i) => u(o + i)), xs = us.map(q);
+    est.crudo.push(mediaDe(xs));
+    est.antitetico.push(mediaDe(us.slice(0, n / 2).map(v => (q(v) + q(1 - v)) / 2)));
+    est.estratificado.push(mediaDe(us.map((v, i) => q((i + v) / n))));
+    const mu = mediaDe(us), mx = mediaDe(xs); let sxu = 0, suu = 0; for (let i = 0; i < n; i++){ sxu += (xs[i] - mx) * (us[i] - mu); suu += (us[i] - mu) ** 2; }
+    est.control.push(mx - (sxu / suu) * (mu - 0.5)); // E[U] = 1/2 es conocida
+  }
+  return Object.fromEntries(Object.entries(est).map(([k, v]) => [k, { media:mediaDe(v), sd:sdDe(v) }]));
+}
+// Números comunes: diferencia de medias de dos alternativas con r distintos o con los mismos.
+function numerosComunes(rs, qA, qB, n, reps){
+  const ind = [], com = [];
+  for (let e = 0; e < reps; e++){
+    const o = e * 2 * n, ua = Array.from({ length:n }, (_, i) => acot(rs[o + i])), ub = Array.from({ length:n }, (_, i) => acot(rs[o + n + i]));
+    ind.push(mediaDe(ua.map(qA)) - mediaDe(ub.map(qB))); com.push(mediaDe(ua.map(qA)) - mediaDe(ua.map(qB)));
+  }
+  return { independientes:{ media:mediaDe(ind), sd:sdDe(ind) }, comunes:{ media:mediaDe(com), sd:sdDe(com) } };
+}
+// Variable de control sobre las réplicas: Y = paletas, X = lotes que llegaron al área 0, con E[X] = λ·turno conocida.
+function controlPaletas(filas){
+  const y = filas.map(f => f.paletas), x = filas.map(f => f.llegadas), mux = mediaDe(filas.map(f => f.lam0)) * TURNO_MIN, mx = mediaDe(x), my = mediaDe(y);
+  let sxy = 0, sxx = 0; for (let i = 0; i < y.length; i++){ sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; }
+  const beta = sxy / sxx, yc = y.map((v, i) => v - beta * (x[i] - mux));
+  return { r:filas.length, beta, mux, mx, crudo:{ media:my, sd:sdDe(y) }, control:{ media:mediaDe(yc), sd:sdDe(yc) }, rho:correlacion(x, y) };
+}
+// Probabilidad puntual de las discretas (Poisson y binomial), con lnGamma para no desbordar.
+function pmfOf(d, p){
+  if (d === "poi") return k => k < 0 || !Number.isInteger(k) ? 0 : Math.exp(-p.lam + k * Math.log(p.lam) - lnGamma(k + 1));
+  if (d === "bin") return k => k < 0 || k > p.n || !Number.isInteger(k) ? 0 :
+    Math.exp(lnGamma(p.n + 1) - lnGamma(k + 1) - lnGamma(p.n - k + 1) + k * Math.log(p.p) + (p.n - k) * Math.log(1 - p.p));
+  return null;
+}
+// Prueba chi-cuadrada de bondad de ajuste: clases con esperado ≥ 5 (las colas se funden), gl = clases − 1.
+// Crítico al 5 % por Wilson-Hilferty (error ≈ 0,2 % frente a la tabla).
+function chiCuadrada(x, d, p){
+  const n = x.length, pm = pmfOf(d, p), kmax = d === "bin" ? p.n : Math.ceil(p.lam + 10 * Math.sqrt(p.lam) + 10);
+  const clases = []; let ac = { ini:0, e:0, o:0 };
+  for (let k = 0; k <= kmax; k++){
+    ac.e += n * pm(k); ac.o += x.filter(v => v === k).length; ac.fin = k;
+    if (ac.e >= 5){ clases.push(ac); ac = { ini:k + 1, e:0, o:0 }; }
+  }
+  const resto = n - clases.reduce((t, c) => t + c.o, 0);
+  if (clases.length && (ac.e > 0 || resto > 0)){ const u = clases[clases.length - 1]; u.e += n * (1 - clases.reduce((t, c) => t + c.e / n, 0)); u.o += resto; u.fin = Infinity; }
+  const chi = clases.reduce((t, c) => t + (c.o - c.e) ** 2 / c.e, 0), gl = clases.length - 1;
+  const crit = gl < 1 ? NaN : gl * (1 - 2 / (9 * gl) + 1.6448536 * Math.sqrt(2 / (9 * gl))) ** 3;
+  return { n, clases, chi, gl, crit, noRechaza:chi < crit };
+}
 function pdfOf(a){
   const d = a.dist || "nor", p = a.par[d];
   if (d === "emp" || errorParametros(d, p)) return null;
+  if (d === "poi" || d === "bin"){ const pm = pmfOf(d, p), f = v => pm(Math.round(v)); f.disc = pm; return f; } // hist() dibuja una barra por entero y la probabilidad puntual encima
   if (d === "exp") return v => v < 0 ? 0 : Math.exp(-v / p.media) / p.media;
   if (d === "tri"){
     const { min:lo, moda:c, max:hi } = p;
@@ -1419,6 +1622,7 @@ function go(i){
     s.b++;
     let d = smpl(a);
     if (s.g.length < 20000) s.g.push(d); // salida pura del generador, para los 4 momentos (sin el reproceso por falla)
+    d = Math.max(0.15, d);
     if (R() < a.pf) d += 3;
     s.s.push(d);
     sc(T + d, () => {
@@ -1641,6 +1845,7 @@ function resetSim(){
   R = SEMILLA === null && CFG_GEN.tipo === "mulberry" ? Math.random
     : crearGenerador(CFG_GEN.tipo, SEMILLA === null ? 1000 + Math.floor(Math.random() * 9e5) : SEMILLA, CFG_GEN.par);
   T = 0; ev = [];
+  AR.forEach(a => { a.arN = 0; a.arA = 0; });
   S = AR.map(() => ({ q:[], b:0, w:[], s:[], g:[], dn:0, ar:0, bi:0, qi:0, lt:0, qs:[], mq:0, us:[] }));
   AR.forEach((a, i) => { if (a.lam != null) src(i); });
   smp();
@@ -1729,7 +1934,9 @@ function correrUnaReplica(semilla){ // requiere fastForwarding = true (no dibuja
   while (T < TURNO_MIN) stepDES(Math.min(1, TURNO_MIN - T));
   AR.forEach((a, i) => up(i));
   return { semilla:SEMILLA, paletas:S[IDX_DESPACHO].dn, camiones:camionesDespachados, usados:genUsados, degenerado:genDegenerado,
-    areas:AR.map((a, i) => ({ rho:100 * S[i].bi / (a.c * T), wq:avg(S[i].w), lq:S[i].qi / T })) };
+    areas:AR.map((a, i) => ({ rho:100 * S[i].bi / (a.c * T), wq:avg(S[i].w), lq:S[i].qi / T })),
+    llegadas:S[0].ar, lam0:AR[0].lam,
+    serv:S.map(u => ({ n:u.s.length, sum:u.s.reduce((t, v) => t + v, 0), sq:u.s.reduce((t, v) => t + v * v, 0) })) };
 }
 function correrReplicas(r, semillaBase){
   const prevSem = SEMILLA, filas = [];
@@ -3821,6 +4028,8 @@ function construirPestanaParametros(i){
       ["uni", "Uniforme"],
       ["wei", "Weibull"],
       ["erl", "Erlang / Gamma"],
+      ["poi", "Poisson (discreta)"],
+      ["bin", "Binomial (discreta)"],
       ["emp", "Datos cargados"]
     ].map(([v, t]) => el("option", { txt:t, attrs:Object.assign({ value:v }, (a.dist || "nor") === v ? { selected:"selected" } : {}) }))
   );
@@ -3880,7 +4089,9 @@ function construirPestanaParametros(i){
     exp:[["lam", "Tasa λ (1/min)"], ["media", "Media 1/λ (min)"]],
     uni:[["a", "Mínimo a (min)"], ["b", "Máximo b (min)"]],
     wei:[["alfa", "Forma α"], ["beta", "Escala β (min)"], ["gama", "Localización γ (min)"]],
-    erl:[["k", "Forma k (entero)"], ["lam", "Tasa λ (1/min; media 1/λ)"]]
+    erl:[["k", "Forma k (entero)"], ["lam", "Tasa λ (1/min; media 1/λ)"]],
+    poi:[["lam", "Media λ (min enteros)"]],
+    bin:[["n", "Ensayos n (entero)"], ["p", "Probabilidad p"]]
   };
   function syncExpLock(){
     const d = a.dist || "nor";
@@ -3900,6 +4111,12 @@ function construirPestanaParametros(i){
     if (d !== "emp"){
       const p = Object.assign({}, a.par[d]); // borrador: sólo se aplica si es válido
       const inps = {};
+      if (d === "tri"){
+        const selM = el("select", null, ...[["inv", "Transformada inversa"], ["ar", "Aceptación-rechazo"]].map(([v, t]) =>
+          el("option", { txt:t, attrs:Object.assign({ value:v }, (p.met || "inv") === v ? { selected:"selected" } : {}) })));
+        selM.onchange = () => { p.met = a.par.tri.met = selM.value; actualizarResumen(p); marcaPanel(i, "método " + selM.options[selM.selectedIndex].text.toLowerCase()); };
+        bloqueDist.appendChild(el("div", { cls:"campo" }, el("label", { txt:"Método del generador triangular" }), selM));
+      }
       if (d === "nor"){ // método del generador normal, a elegir (Tabla 3.18)
         const selM = el("select", null, ...[["bm", "Box-Muller"], ["tlc", "Suma de 12 r_i (TLC)"]].map(([v, t]) =>
           el("option", { txt:t, attrs:Object.assign({ value:v }, p.met === v ? { selected:"selected" } : {}) })));
@@ -4035,7 +4252,7 @@ function construirPestanaParametros(i){
     const m = avg(vals), sdM = stdMuestral(vals);
     a.emp = vals;
     a.empCol = col.nombre;
-    if (a.dist !== "emp") a.distKS = a.dist; // la K-S contrasta, por defecto, con la distribución que el área tenía
+    if (a.dist !== "emp") a.distKS = a.dist === "poi" || a.dist === "bin" ? "nor" : a.dist; // la K-S contrasta, por defecto, con la distribución que el área tenía
     a.dist = "emp";
     a.mu = Math.max(0.15, m);
     a.sd = sdM;
@@ -4129,12 +4346,15 @@ function hist(cvCanvas, datos, col, pdfFn){
   if (d.length < 4){ x.fillText("Aún no hay datos suficientes (mínimo 4).", 12, 24); return; }
 
   let lo = Math.min(...d), hi = Math.max(...d);
-  if (hi - lo < 1e-6){ lo = Math.max(0, lo - 0.5); hi = hi + 0.5; }
+  const disc = pdfFn && pdfFn.disc; // discreta: una barra por valor entero, centrada en él
+  if (disc){ lo = Math.round(lo) - 0.5; hi = Math.round(hi) + 0.5; }
+  else if (hi - lo < 1e-6){ lo = Math.max(0, lo - 0.5); hi = hi + 0.5; }
   else hi += 1e-9;
 
-  const nb = 14, bw = (hi - lo) / nb, ct = Array(nb).fill(0);
+  const nb = disc ? Math.round(hi - lo) : 14, bw = (hi - lo) / nb, ct = Array(nb).fill(0);
   d.forEach(v => ct[Math.min(nb - 1, Math.floor((v - lo) / bw))]++);
-  const mx = Math.max(1, ...ct), pw = (W - 36) / nb, ph = H - 36;
+  const teoDisc = disc ? ct.map((_, j) => pdfFn.disc(Math.round(lo + j + 0.5)) * d.length) : null;
+  const mx = Math.max(1, ...ct, ...(teoDisc || [])), pw = (W - 36) / nb, ph = H - 36;
 
   x.fillStyle = col;
   ct.forEach((n, j) => {
@@ -4142,7 +4362,11 @@ function hist(cvCanvas, datos, col, pdfFn){
     x.fillRect(22 + j * pw + 1, H - 20 - bh, Math.max(1, pw - 2), bh);
   });
 
-  if (pdfFn){
+  if (disc){
+    x.strokeStyle = "#c26a0a"; x.fillStyle = "#c26a0a"; x.lineWidth = 2;
+    x.beginPath(); teoDisc.forEach((t, j) => { const X = 22 + (j + 0.5) * pw, Yy = H - 20 - t / mx * ph; if (j === 0) x.moveTo(X, Yy); else x.lineTo(X, Yy); }); x.stroke();
+    teoDisc.forEach((t, j) => { x.beginPath(); x.arc(22 + (j + 0.5) * pw, H - 20 - t / mx * ph, 3.2, 0, 6.2832); x.fill(); });
+  } else if (pdfFn){
     x.strokeStyle = "#c26a0a"; x.lineWidth = 2.2; x.beginPath();
     for (let j = 0; j <= 64; j++){
       const v = lo + (hi - lo) * j / 64;
@@ -4155,8 +4379,8 @@ function hist(cvCanvas, datos, col, pdfFn){
   }
 
   x.fillStyle = "#4d6072";
-  x.fillText(lo.toFixed(1), 22, H - 5);
-  x.fillText(hi.toFixed(1) + " min", W - 56, H - 5);
+  x.fillText(disc ? String(Math.round(lo + 0.5)) : lo.toFixed(1), 22, H - 5);
+  x.fillText(disc ? String(Math.round(hi - 0.5)) + " min" : hi.toFixed(1) + " min", W - 56, H - 5);
   x.fillText("n = " + d.length, W / 2 - 18, 13);
 }
 
@@ -4186,7 +4410,7 @@ function drawPanel(){
   up(cur);
 
   if (tab === 1){
-    const nombresDist = { nor:"Normal", tri:"Triangular", log:"Lognormal", exp:"Exponencial", uni:"Uniforme", wei:"Weibull", erl:"Erlang / Gamma", emp:"Datos cargados" };
+    const nombresDist = { nor:"Normal", tri:"Triangular", log:"Lognormal", exp:"Exponencial", uni:"Uniforme", wei:"Weibull", erl:"Erlang / Gamma", poi:"Poisson", bin:"Binomial", emp:"Datos cargados" };
     $("notaDist").textContent = "Tiempo de servicio observado (barras) y curva teórica (" + (nombresDist[a.dist || "nor"]) + ").";
     hist($("h1"), s.s, "#6fa7dc", pdfOf(a));
     const d = a.dist || "nor";
@@ -4199,6 +4423,31 @@ function drawPanel(){
       ...[["Media", "media"], ["Varianza (n − 1)", "var"], ["Asimetría G₁", "g1"], ["Exceso de curtosis G₂", "g2"]].map(([t, k]) =>
         el("tr", null, el("td", { txt:t }), el("td", { txt:mm ? fx(mm[k]) : "faltan datos" }), el("td", { txt:teo ? fx(teo[k]) : "—" }))));
     hist($("h2"), s.w, "#e9a35a", null);
+    $("notaAR").hidden = !(d === "tri" && a.par.tri.met === "ar");
+    if (!$("notaAR").hidden){
+      const N = a.arN || 0, A = a.arA || 0, c = 2; // la envolvente rectangular de altura f(c) cubre el doble del área de la densidad
+      $("notaAR").textContent = N ? "Aceptación-rechazo: " + N + " propuestas, " + A + " aceptadas, " + (100 * (N - A) / N).toFixed(1) + " % rechazadas (teórico " + (100 * (1 - 1 / c)).toFixed(1) + " %)." : "Aún no hay propuestas.";
+    }
+    const fg = d === "emp" ? null : momentosFGM(d, a.par[d]);
+    $("bloqueFGM").hidden = d === "emp";
+    if (d !== "emp"){
+      const tb = d === "emp" ? null : momentos4(d, a.par[d]), fx = v => v.toFixed(4);
+      $("notaFGM").textContent = fg ? "Función generadora de momentos: " + fg.txt + ". Los momentos salen de sus derivadas en t = 0." : "La " + (nombresDist[d] || d).toLowerCase() + " no tiene función generadora de momentos en forma cerrada útil (o los parámetros son degenerados).";
+      $("tablaFGM").replaceChildren(...(fg && tb ? [el("tr", null, ...["Derivada en t = 0", "FGM", "Teórico"].map(t => el("th", { txt:t }))),
+        el("tr", null, el("td", { txt:"M′(0) = E[X]" }), el("td", { txt:fx(fg.m1) }), el("td", { txt:fx(tb[0]) })),
+        el("tr", null, el("td", { txt:"M″(0) = E[X²]" }), el("td", { txt:fx(fg.m2) }), el("td", { txt:fx(tb[1] ** 2 + tb[0] ** 2) })),
+        el("tr", null, el("td", { txt:"M″(0) − M′(0)² = Var(X)" }), el("td", { txt:fx(fg.var) }), el("td", { txt:fx(tb[1] ** 2) }))] : []));
+    }
+    const disc = d === "poi" || d === "bin";
+    $("bloqueChi").hidden = !disc;
+    if (disc){
+      const c = s.g.length >= 50 ? chiCuadrada(s.g, d, a.par[d]) : null, f4 = v => Number.isFinite(v) ? v.toFixed(2) : "—";
+      $("notaChi").textContent = c ? "Chi-cuadrada de bondad de ajuste (α = 0,05): χ² = " + f4(c.chi) + (c.noRechaza ? " < " : " ≥ ") + f4(c.crit) + " (" + c.gl + " gl): " +
+        (c.noRechaza ? "no se rechaza H₀." : "se rechaza H₀.") : "La chi-cuadrada necesita al menos 50 valores del generador.";
+      $("tablaChi").replaceChildren(...(c ? [el("tr", null, ...["Clase", "Oi", "Ei", "(Oi − Ei)²/Ei"].map(t => el("th", { txt:t }))),
+        ...c.clases.map(k => el("tr", null, el("td", { txt:k.fin === Infinity ? k.ini + " o más" : k.ini === k.fin ? String(k.ini) : k.ini + " – " + k.fin }),
+          el("td", { txt:String(k.o) }), el("td", { txt:f4(k.e) }), el("td", { txt:(((k.o - k.e) ** 2) / k.e).toFixed(3) })))] : []));
+    }
   }
   if (tab === 2){
     const f = (v, n = 2) => v.toFixed(n);
@@ -4434,7 +4683,7 @@ async function guardarArchivo(nombre, datos, tipo) {
 }
 
 // ---------- Laboratorio (D1): generador → pruebas → variables → réplicas ----------
-const Lab = { escenarios:[], corriendo:false, usadosPorReplica:null, n:0 };
+const Lab = { escenarios:[], corriendo:false, usadosPorReplica:null, n:0, mc:false };
 const LAB_ETQ = { a:"Multiplicador a", c:"Incremento c", m:"Módulo m", k:"Semillas k", d:"Dígitos d", p:"Primo p", q:"Primo q" };
 const LAB_ETQ_TIPO = { cuadratico:{ a:"Coeficiente a", b:"Coeficiente b", c:"Constante c" } };
 const LAB_FORMULA = {
@@ -4452,8 +4701,88 @@ let labTipo = CFG_GEN.tipo, labPar = { ...GENERADORES[CFG_GEN.tipo].par };
 
 function labPaso(k){
   document.querySelectorAll("#labTabs button").forEach(b => { const on = +b.dataset.p === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
-  [0, 1, 2, 3].forEach(i => { $("lp" + i).hidden = i !== k; });
+  [0, 1, 2, 3, 4, 5, 6].forEach(i => { $("lp" + i).hidden = i !== k; });
   if (k === 2) labFicha();
+  if (k === 4) labCondicional();
+}
+// Serie de r_i del generador del paso 1 (con su semilla), sin tocar el generador de la planta.
+function labRs(n){
+  if (!genValido(labTipo, labPar)) return null;
+  const g = GENERADORES[labTipo]; let x = g.inicio(labSemillaActual() ?? 2026, labPar); const rs = [];
+  for (let i = 0; i < n; i++){ x = g.sig(x, labPar); rs.push(g.r(x, labPar)); }
+  return rs;
+}
+function labTablaSimple(cab, filas){ return el("div", { cls:"labTabla" }, el("table", { cls:"momentos" }, el("tr", null, ...cab.map(h => el("th", { txt:h }))), ...filas.map(f => el("tr", null, ...f.map(c => el("td", { txt:c })))))); }
+function labDependencia(){
+  const tb = $("labDepTab"), est = $("labDepEst"); tb.textContent = "";
+  const rho = Math.max(-0.99, Math.min(0.99, +$("labRho").value || 0)), n = Math.max(100, Math.min(20000, Math.floor(+$("labNPar").value) || 5000)), rs = labRs(2 * n);
+  if (!rs){ est.textContent = "Corrija los parámetros del paso 1."; return; }
+  const a1 = AR[1], a2 = AR[2], r = paresCorrelacionados(rs, rho, a1, a2), fn = v => fmtN(v, 4);
+  tb.append(el("tr", null, ...["", "Molienda x̄ / S", "Envasado x̄ / S", "Correlación"].map(h => el("th", { txt:h }))),
+    el("tr", null, el("td", { txt:"Pedido" }), el("td", { txt:fn(a1.mu) + " / " + fn(a1.sd) }), el("td", { txt:fn(a2.mu) + " / " + fn(a2.sd) }), el("td", { txt:fn(rho) })),
+    el("tr", null, el("td", { txt:"Muestra (n = " + n + ")" }), el("td", { txt:fn(mediaDe(r.x1)) + " / " + fn(sdDe(r.x1)) }), el("td", { txt:fn(mediaDe(r.x2)) + " / " + fn(sdDe(r.x2)) }), el("td", { txt:fn(r.r) })));
+  est.textContent = "Diferencia con la pedida: " + Math.abs(r.r - rho).toFixed(4) + " (error típico ≈ " + ((1 - rho * rho) / Math.sqrt(n)).toFixed(4) + ").";
+}
+const VAR_NOMBRES = { crudo:"Crudo", antitetico:"Variables antitéticas", estratificado:"Muestreo estratificado", control:"Variable de control (U, E[U] = 1/2)" };
+function labVarianza(){
+  const box = $("labVarRes"); box.textContent = "";
+  const i = +$("labVArea").value, a = AR[i], d = a.dist || "nor", q = d === "emp" ? null : qOf(d, a.par[d]);
+  const n = Math.max(10, 2 * Math.floor((+$("labVN").value || 100) / 2)), reps = Math.max(20, Math.floor(+$("labVReps").value) || 200);
+  $("labVarEst").textContent = "";
+  if (!q){ $("labVarEst").textContent = "«" + NOMBRE_DIST[d] + "» no tiene inversa directa; elija un área con normal, triangular, lognormal, exponencial, uniforme o Weibull."; return; }
+  const rs = labRs(reps * n + 2 * reps * n); if (!rs){ $("labVarEst").textContent = "Corrija los parámetros del paso 1."; return; }
+  const v = reduccionVarianza(rs, q, n, reps), t0 = v.crudo.sd, fn = x => fmtN(x, 4);
+  box.append(el("p", { cls:"nota", txt:"Media de q(U) en " + a.n + " (" + NOMBRE_DIST[d] + "), media teórica " + fn(a.mu) + ". Cada experimento usa " + n + " evaluaciones; se repite " + reps + " veces." }));
+  box.append(labTablaSimple(["Técnica", "Media de las estimaciones", "Desviación entre experimentos", "Frente al crudo"],
+    Object.entries(v).map(([k, o]) => [VAR_NOMBRES[k], fn(o.media), fn(o.sd), k === "crudo" ? "—" : fmtN(100 * (1 - o.sd / t0), 1) + " % menos"])));
+  const qB = qOf("wei", parInicial(a.mu, a.sd).wei), cn = numerosComunes(rs, q, qB, n, Math.floor(reps / 3));
+  box.append(el("p", { cls:"nota", txt:"Números comunes: diferencia de medias entre la distribución del área y una Weibull con la misma media y desviación (la diferencia esperada es cercana a 0)." }));
+  box.append(labTablaSimple(["Muestras", "Media de la diferencia", "Desviación de la diferencia"], [["Independientes", fn(cn.independientes.media), fn(cn.independientes.sd)], ["Números comunes", fn(cn.comunes.media), fn(cn.comunes.sd)]]));
+}
+function labControl(){
+  const box = $("labCtrlRes"); box.textContent = "";
+  const esc = Lab.escenarios[Lab.escenarios.length - 1];
+  $("labCtrlEst").textContent = esc ? "" : "Corra primero las réplicas del paso 4.";
+  if (!esc) return;
+  const c = controlPaletas(esc.filas), fn = x => fmtN(x, 2);
+  box.append(el("p", { cls:"nota", txt:"Y = paletas despachadas; X = lotes que llegaron a Recepción, cuya media λ·turno = " + fn(c.mux) + " se conoce. Correlación entre X y Y: " + fn(c.rho) + "; β = " + fn(c.beta) + "." }));
+  box.append(labTablaSimple(["Estimador", "Media (paletas)", "Desviación S"], [["Crudo", fn(c.crudo.media), fn(c.crudo.sd)], ["Con variable de control", fn(c.control.media), fn(c.control.sd)]]));
+}
+// Monte Carlo: p̂ = k/n con IC normal al 95 %, p̂ ± 1,96·√(p̂(1 − p̂)/n).
+function montecarloProb(rs, q, t0){
+  const n = rs.length; let k = 0; for (const r of rs) if (q(acot(r)) > t0) k++;
+  const p = k / n, hw = 1.96 * Math.sqrt(p * (1 - p) / n);
+  return { n, k, p, hw, ic:[Math.max(0, p - hw), Math.min(1, p + hw)] };
+}
+function labMonteCarlo(){
+  const box = $("labMCRes"); box.textContent = ""; $("labMCEst").textContent = "";
+  const a = AR[+$("labMArea").value], d = a.dist || "nor", q = d === "emp" ? null : qOf(d, a.par[d]), F = d === "emp" ? null : cdfOf(d, a.par[d]);
+  const t0 = +$("labMT0").value, n = Math.max(100, Math.min(200000, Math.floor(+$("labMN").value) || 20000));
+  if (!q || !F){ $("labMCEst").textContent = "«" + NOMBRE_DIST[d] + "» no tiene inversa directa; elija un área con normal, triangular, lognormal, exponencial, uniforme o Weibull."; return; }
+  const rs = labRs(n); if (!rs){ $("labMCEst").textContent = "Corrija los parámetros del paso 1."; return; }
+  const exacta = 1 - F(t0), fn = v => fmtN(v, 4), filas = [];
+  [...new Set([Math.min(100, n), Math.min(1000, n), Math.min(10000, n), n])].forEach(m => { const r = montecarloProb(rs.slice(0, m), q, t0); filas.push([fmtE(m), fn(r.p), fn(r.ic[0]) + " – " + fn(r.ic[1]), fn(r.hw), r.ic[0] <= exacta && exacta <= r.ic[1] ? "sí" : "no"]); });
+  Lab.mc = true;
+  box.append(el("p", { cls:"nota", txt:"P(T > " + t0 + ") en " + a.n + " (" + NOMBRE_DIST[d] + "): valor exacto 1 − F(t₀) = " + fn(exacta) + "." }));
+  box.append(labTablaSimple(["n", "Estimación p̂", "IC 95 %", "Semiancho", "El IC contiene el exacto"], filas));
+  box.append(el("p", { cls:"nota", txt:"El semiancho baja como 1/√n: cien veces más réplicas dan un intervalo diez veces más estrecho." }));
+}
+function labCondicional(){
+  const box = $("labCondRes"); box.textContent = "";
+  const esc = Lab.escenarios[Lab.escenarios.length - 1];
+  $("labCondEst").textContent = esc ? "" : "Corra primero las réplicas del paso 4.";
+  if (!esc) return;
+  const c = condicional(esc.filas), f = v => fmtN(v, 4), dE = Math.abs(c.Edir - c.Eley), dV = Math.abs(c.Vdir - c.Vley);
+  box.append(el("h3", { cls:"labH", txt:"«" + esc.nombre + "»: " + fmtE(c.N) + " lotes de " + esc.r + " réplicas" }));
+  const t = el("table", { cls:"momentos" }, el("tr", null, ...["Área A", "P(A = i)", "E[T | A]", "Var(T | A)"].map(h => el("th", { txt:h }))),
+    ...c.areas.map(a => el("tr", null, el("td", { txt:AR[a.i].n }), el("td", { txt:f(a.p) }), el("td", { txt:f(a.m) }), el("td", { txt:f(a.v) }))));
+  box.append(el("div", { cls:"labTabla" }, t));
+  const ley = el("table", { cls:"momentos" }, el("tr", null, ...["Ley", "Directo", "Por la ley", "|Diferencia|"].map(h => el("th", { txt:h }))),
+    el("tr", null, el("td", { txt:"E[T] = E[E[T | A]]" }), el("td", { txt:f(c.Edir) }), el("td", { txt:f(c.Eley) }), el("td", { txt:dE.toExponential(2) })),
+    el("tr", null, el("td", { txt:"Var(T) = E[Var(T | A)] + Var(E[T | A])" }), el("td", { txt:f(c.Vdir) }), el("td", { txt:f(c.Vley) }), el("td", { txt:dV.toExponential(2) })));
+  box.append(el("div", { cls:"labTabla" }, ley));
+  box.append(el("p", { cls:"nota", txt:"E[Var(T | A)] = " + f(c.EVar) + " es la variabilidad dentro de cada área; Var(E[T | A]) = " + f(c.VarE) + " es la que aportan las diferencias entre áreas." }));
+  box.append(el("div", { cls:"labVer " + (dE < 1e-9 && dV < 1e-9 ? "si" : "no"), txt:dE < 1e-9 && dV < 1e-9 ? "Las dos leyes cierran con error menor que 1e-9." : "Las leyes no cierran: revise los datos." }));
 }
 function labCadena(){
   const g = GENERADORES[CFG_GEN.tipo];
@@ -4528,6 +4857,32 @@ function pruebasPseudo(rs){
   let C = 1; for (let i = 2; i < n; i++) if ((rs[i] > rs[i - 1]) !== (rs[i - 1] > rs[i - 2])) C++;
   const mu = (2 * n - 1) / 3, sg = Math.sqrt((16 * n - 29) / 90), Z = (C - mu) / sg;
   out.push({ nombre:"Independencia, corridas arriba y abajo", est:"C₀ = " + C + ", Z = " + fmtN(Z, 3), crit:"|Z| < 1,960", v:C, ok:Math.abs(Z) < z });
+  // Corridas respecto de la media (3.4.2): S_i = 1 si r_i ≥ 0,5.
+  const S = rs.map(x => x >= 0.5 ? 1 : 0), n1 = S.reduce((a, b) => a + b, 0), n0 = n - n1;
+  if (n0 && n1){
+    let c0 = 1; for (let i = 1; i < n; i++) if (S[i] !== S[i - 1]) c0++;
+    const pr = 2 * n0 * n1, mc = pr / n + 0.5, sc = Math.sqrt(pr * (pr - n) / (n * n * (n - 1))), Zc = (c0 - mc) / sc;
+    out.push({ nombre:"Independencia, corridas respecto de la media", est:"C₀ = " + c0 + ", Z = " + fmtN(Zc, 3), crit:"|Z| < 1,960", v:Zc, ok:Math.abs(Zc) < z });
+  }
+  // Autocorrelación de retardo 1 (3.2): ρ = Σ r_i r_(i+1) / (M + 1) − 0,25, σ = √(13M + 7) / (12 (M + 1)), con M = n − 2.
+  const M = n - 2; let sp = 0; for (let i = 0; i <= M; i++) sp += rs[i] * rs[i + 1];
+  const rho = sp / (M + 1) - 0.25, sR = Math.sqrt(13 * M + 7) / (12 * (M + 1)), Za = rho / sR;
+  out.push({ nombre:"Independencia, autocorrelación de retardo 1", est:"ρ = " + fmtN(rho, 5) + ", Z = " + fmtN(Za, 3), crit:"|Z| < 1,960", v:Za, ok:Math.abs(Za) < z });
+  // Póker (3.4.3) con 5 decimales: categorías y probabilidades de la tabla del docente.
+  const PK = [["Todos diferentes", 0.3024], ["Un par", 0.5040], ["Dos pares", 0.1080], ["Tercia", 0.0720], ["Tercia y par", 0.0090], ["Póker", 0.0045], ["Quintilla", 0.0001]];
+  const patron = { "11111":0, "2111":1, "221":2, "311":3, "32":4, "41":5, "5":6 }, Op = new Array(7).fill(0);
+  rs.forEach(x => {
+    const d = String(Math.min(99999, Math.floor(x * 1e5 + 1e-7))).padStart(5, "0"), cu = {};
+    for (const ch of d) cu[ch] = (cu[ch] || 0) + 1;
+    Op[patron[Object.values(cu).sort((a, b) => b - a).join("")]]++;
+  });
+  const xp = PK.reduce((a, [, p], i) => a + (n * p - Op[i]) ** 2 / (n * p), 0), cp = chi2Cuantil(0.95, 6);
+  out.push({ nombre:"Independencia, póker (5 decimales)", est:"χ² = " + fmtN(xp, 3), crit:"≤ " + fmtN(cp, 3), v:xp, hi:cp, ok:xp <= cp });
+  // Series (3.4.4): los n − 1 pares (r_i, r_(i+1)) en una cuadrícula k × k.
+  const kS = Math.max(2, Math.floor(Math.sqrt((n - 1) / 3))), Os = new Array(kS * kS).fill(0);
+  for (let i = 0; i < n - 1; i++) Os[Math.min(kS - 1, Math.floor(rs[i + 1] * kS)) * kS + Math.min(kS - 1, Math.floor(rs[i] * kS))]++;
+  const eS = (n - 1) / (kS * kS), xs = Os.reduce((a, o) => a + (eS - o) ** 2 / eS, 0), cs = chi2Cuantil(0.95, kS * kS - 1);
+  out.push({ nombre:"Independencia, series (" + kS + " × " + kS + ")", est:"χ² = " + fmtN(xs, 3), crit:"≤ " + fmtN(cs, 3), v:xs, hi:cs, ok:xs <= cs });
   return out;
 }
 function labProbar(){
@@ -4546,7 +4901,7 @@ function labProbar(){
 }
 $("labProbar").onclick = labProbar;
 // Paso 3: ficha de variables por proceso (punto 20 del audio, D5) con la K-S de los datos cargados.
-const NOMBRE_DIST = { nor:"Normal", tri:"Triangular", log:"Lognormal", exp:"Exponencial", uni:"Uniforme", wei:"Weibull", erl:"Erlang / Gamma", emp:"Datos cargados" };
+const NOMBRE_DIST = { nor:"Normal", tri:"Triangular", log:"Lognormal", exp:"Exponencial", uni:"Uniforme", wei:"Weibull", erl:"Erlang / Gamma", poi:"Poisson", bin:"Binomial", emp:"Datos cargados" };
 const ETQ_PAR = { mu:"μ", sd:"σ", min:"a", moda:"c", max:"b", media:"media", var:"σ²", a:"a", b:"b", alfa:"α", beta:"β", gama:"γ", k:"k", lam:"λ" };
 function labFicha(){
   const tb = $("labFicha"); tb.textContent = "";
@@ -4702,6 +5057,11 @@ function labExportar(){
 $("bLab").onclick = () => { const o = !$("labo").classList.contains("open"); $("labo").classList.toggle("open", o); if (o){ labCadena(); labArmarGen(); } };
 $("labX").onclick = () => $("labo").classList.remove("open");
 document.querySelectorAll("#labTabs button").forEach(b => b.onclick = () => labPaso(+b.dataset.p));
+$("labCond").onclick = labCondicional;
+$("labMC").onclick = labMonteCarlo;
+$("labMArea").replaceChildren(...AR.map((a, i) => el("option", { txt:(i + 1) + ". " + a.n, attrs:{ value:String(i) } })));
+$("labDep").onclick = labDependencia; $("labVar").onclick = labVarianza; $("labCtrl").onclick = labControl;
+$("labVArea").replaceChildren(...AR.map((a, i) => el("option", { txt:(i + 1) + ". " + a.n, attrs:{ value:String(i) } })));
 $("labGen").onchange = e => { labTipo = e.target.value; labPar = { ...GENERADORES[labTipo].par }; labArmarGen(); };
 $("labSem").oninput = labDiag;
 $("labR").oninput = labDiag;
@@ -4786,7 +5146,7 @@ function actualizarLinea(){
   }
   // primeros pasos ya hechos
   if (!$("inicio").hidden){
-    const hecho = { guia:Pasos.guia, area:Pasos.area, turno:turnoAvisado || T >= TURNO_MIN, replicas:Lab.escenarios.length > 0 };
+    const hecho = { guia:Pasos.guia, area:Pasos.area, turno:turnoAvisado || T >= TURNO_MIN, replicas:Lab.escenarios.length > 0, montecarlo:Lab.mc };
     document.querySelectorAll("#pasos li").forEach(li => li.classList.toggle("ya", !!hecho[li.dataset.paso]));
   }
 }
@@ -4795,7 +5155,8 @@ const accionPaso = {
   guia:() => guiaIr(0),
   area:() => { enfocarArea(0); openPanel(0); },
   turno:() => { if (paused){ paused = false; etiquetaPausa(); } document.querySelector("[data-s='60']").click(); },
-  replicas:() => { if (!$("labo").classList.contains("open")) $("bLab").click(); document.querySelector("#labTabs button[data-p='3']").click(); }
+  replicas:() => { if (!$("labo").classList.contains("open")) $("bLab").click(); document.querySelector("#labTabs button[data-p='3']").click(); },
+  montecarlo:() => { if (!$("labo").classList.contains("open")) $("bLab").click(); document.querySelector("#labTabs button[data-p='6']").click(); }
 };
 document.querySelectorAll("#pasos li").forEach(li => li.querySelector("button").onclick = () => accionPaso[li.dataset.paso]());
 $("inicioX").onclick = () => { $("inicio").hidden = true; };
