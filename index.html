@@ -597,9 +597,16 @@
   #linea{min-width:0;overflow:hidden}
   #lineaFlujo{flex:7 1 0;min-width:0} #lineaApoyo{flex:2 1 0;min-width:0}
   @media (max-width:1860px){ #acciones button:not(#bAyudaQ){font-size:0;gap:0;width:44px;padding:0} #acciones button svg{width:20px;height:20px} }
-  @media (max-width:1600px){ #marca .txt>span{display:none} }
+  @media (max-width:1999px){ #marca .txt>span{display:none} }
   @media (max-width:1440px){ .est em u{display:none} .est{padding-right:6px} #marca .txt{display:none} }
   body.conCarteles #labs .lab{display:none}
+  @media (max-height:820px){ .recorrido li{padding:3px 0} .recorrido li small{display:none} #loteFicha .cuerpo{gap:10px} .kpis3 b{font-size:20px} }
+  @media (max-width:860px){
+    :root{--alto-barra:128px}
+    #linea{overflow-x:auto;padding:6px 10px} #lineaFlujo,#lineaApoyo{flex:none}
+    .est{flex:none;width:122px;max-width:none;height:52px} .est em u{display:block}
+    #marca .txt{display:none}
+  }
   @media (prefers-reduced-motion:reduce){#intro .titulo>*,#intro .franja{transition:none}}
 </style>
 </head>
@@ -5581,8 +5588,8 @@ const Pasos = { guia:false, area:false };
 function construirLinea(){
   const mk = i => {
     const b = el("button", { cls:"est", attrs:{ type:"button", "data-a":String(i), style:"--c:#" + AR[i].k.toString(16).padStart(6, "0") } },
-      el("span", { cls:"nodo", txt:String(i + 1) }, el("i")), el("span", { cls:"txt" }, el("small", { txt:CORTO[i] }), el("em", {}, el("span", { txt:"ρ 0 %" }), el("u"))));
-    b.onclick = () => { enfocarArea(i); openPanel(i); };
+      el("span", { cls:"nodo", txt:String(i + 1), attrs:{ title:AR[i].n } }, el("i")), el("span", { cls:"txt" }, el("small", { txt:CORTO[i] }), el("em", {}, el("span", { txt:"ρ 0 %" }), el("u"))));
+    b.onclick = () => { focoArea(i); openPanel(i); };
     return b;
   };
   $("lineaFlujo").replaceChildren(...[0, 1, 2, 3, 4, 5, 6].map(mk));
@@ -5779,6 +5786,7 @@ $("globoX").onclick = () => abrirGlobos(-1);
 $("globoIntro").onclick = () => { abrirGlobos(-1); abrirIntro(); };
 $("bAyudaQ").onclick = () => abrirGlobos(0);
 addEventListener("resize", () => { if (globoK >= 0) abrirGlobos(globoK); });
+if (!AUTOMATIZADO) $("inicio").hidden = true;
 if (!AUTOMATIZADO && !leer("ac_intro_vista")) setTimeout(abrirIntro, 900);
 
 // ---------- Lote seguido ----------
@@ -5871,7 +5879,7 @@ function pintarTablero(){
   [0, 1, 2, 3, 4, 5, 6].forEach(i => {
     const b = el("button", { cls:"e" + (i === iC ? " cuello" : ""), attrs:{ type:"button", style:"--c:" + color(i), "aria-label":AR[i].n + ", ρ " + fmtN(rho[i], 0) + " %" } },
       el("i", { txt:String(i + 1) }), el("span", { txt:CORTO[i] }), el("span", { txt:fmtN(rho[i], 0) + " %" }));
-    b.onclick = () => { abrirTablero(false); enfocarArea(i); openPanel(i); };
+    b.onclick = () => { abrirTablero(false); focoArea(i); openPanel(i); };
     fl.push(b); if (i < 6) fl.push(el("span", { cls:"t" }));
   });
   $("tbFlujo").replaceChildren(...fl);
@@ -5886,7 +5894,7 @@ function pintarTablero(){
       el("span", { cls:"n", txt:String(i + 1) }), el("span", { txt:a.n }),
       el("span", { cls:"br", attrs:{ style:"--r:" + Math.min(100, rho[i]).toFixed(1) + "%" } }, el("i"), el("u", { attrs:{ style:"left:70%" } }), el("u", { attrs:{ style:"left:85%" } })),
       el("span", { cls:"num", txt:fmtN(rho[i], 0) + " %" }), el("span", { cls:"num", txt:fmtN(wq[i], 2) }));
-    b.onclick = () => { abrirTablero(false); enfocarArea(i); openPanel(i); };
+    b.onclick = () => { abrirTablero(false); focoArea(i); openPanel(i); };
     return b;
   }));
   const esc = Lab.escenarios.filter(e => e && e.kpis);
@@ -5903,6 +5911,9 @@ function pintarTablero(){
   }
 }
 $("bTab2").onclick = () => abrirTablero($("tablero2").hidden);
+// Foco de área: la escena (5b) acerca la cámara, marca el área en amarillo y atenúa el resto; sin API, sólo acerca
+function focoArea(i){ if (hayFn("escenaFocoArea")) escenaFocoArea(i); else if (i != null) enfocarArea(i); }
+$("px").addEventListener("click", () => focoArea(null));
 // Carteles colgados de la escena (sección 5b): reciben ρ, cola y cuello; reemplazan a los rótulos HTML de las áreas
 const Carteles = { on:true };
 function capaCarteles(v){
