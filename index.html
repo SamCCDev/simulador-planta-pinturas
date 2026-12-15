@@ -2661,30 +2661,40 @@ const AC_MARINO = 0x123768, AC_CELESTE = 0x00b1eb, AC_AMARILLO = 0xffe500, AC_BL
 // Pocos segmentos y sin tapas donde no se ven: hay cientos de envases en racks y colas (triángulos medidos con rd.info)
 const cilA = (r1, r2, h, x, y, z, seg) => new THREE.CylinderGeometry(r1, r2, h, seg, 1, true).translate(x, y, z); // sin tapas
 const tapa = (r, x, y, z, seg) => new THREE.CircleGeometry(r, seg).rotateX(-Math.PI / 2).translate(x, y, z);
+// Colores medidos en las fotos de la marca (marca.md §6): turril #0A2640 con etiqueta celeste entre dos bandas
+// amarillas, balde blanco con tapa azul (Picasso: tapa roja, verde o amarilla), lata de 18 L con etiqueta amarilla.
 const partesTurril = (x, y, z) => [ // 200 L: 0,88 m de alto, centro en y
-  [cilA(0.3, 0.3, 0.88, x, y, z, 12), AC_MARINO], [tapa(0.3, x, y + 0.44, z, 12), 0x1a3f70],
-  [cilA(0.305, 0.305, 0.14, x, y + 0.08, z, 12), AC_CELESTE], [cilA(0.305, 0.305, 0.06, x, y - 0.05, z, 12), AC_AMARILLO]];
-const partesBalde = (x, y, z) => [ // 18 L: 0,36 m, base en y
+  [cilA(0.3, 0.3, 0.88, x, y, z, 12), 0x0a2640], [tapa(0.3, x, y + 0.44, z, 12), 0x1a3a5c],
+  [cilA(0.305, 0.305, 0.24, x, y, z, 12), 0x3ea1c9],
+  [cilA(0.305, 0.305, 0.05, x, y + 0.145, z, 12), 0xd9c615], [cilA(0.305, 0.305, 0.05, x, y - 0.145, z, 12), 0xd9c615],
+  [cilA(0.312, 0.312, 0.03, x, y + 0.32, z, 12), 0x06192c], [cilA(0.312, 0.312, 0.03, x, y - 0.32, z, 12), 0x06192c]];
+const partesBalde = (x, y, z, tapaCol) => [ // 18 L: 0,36 m, base en y
   [cilA(0.15, 0.13, 0.36, x, y + 0.18, z, 8), AC_BLANCO], [cilA(0.153, 0.137, 0.15, x, y + 0.2, z, 8), AC_MARINO],
-  [tapa(0.15, x, y + 0.36, z, 8), AC_BLANCO]];
+  [cilA(0.153, 0.149, 0.03, x, y + 0.29, z, 8), AC_CELESTE], [tapa(0.155, x, y + 0.365, z, 8), tapaCol || 0x117ca4]];
+const partesLata = (x, y, z) => [ // lata metálica de 18 L, base en y
+  [cilA(0.15, 0.15, 0.36, x, y + 0.18, z, 8), 0xc9ced2], [cilA(0.153, 0.153, 0.24, x, y + 0.18, z, 8), 0xfded4f],
+  [tapa(0.15, x, y + 0.36, z, 8), 0xb3b9be]];
+const PICASSO = [0xfe1c1d, 0x007201, 0xfff000];
 const GEO_TURRIL = fundir(partesTurril(0, 0, 0));
 const GEO_BALDES4 = fundir([[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]].flatMap(([x, z]) => partesBalde(x, -0.18, z)));
-const GEO_LATAS3 = fundir([-0.2, 0, 0.2].flatMap(x => [[cil(0.085, 0.085, 0.19, x, 0, 0, 10), 0xc9ced2], [cil(0.087, 0.087, 0.1, x, 0, 0, 10), AC_MARINO],
+const GEO_LATAS18_4 = fundir([[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]].flatMap(([x, z]) => partesLata(x, -0.18, z)));
+const GEO_LATAS3 = fundir([-0.2, 0, 0.2].flatMap(x => [[cil(0.085, 0.085, 0.19, x, 0, 0, 10), 0xc9ced2], [cil(0.087, 0.087, 0.12, x, 0, 0, 10), 0xfded4f],
   [new THREE.TorusGeometry(0.07, 0.008, 4, 10, Math.PI).translate(x, 0.095, 0), 0x8a9096]]));
-const GEO_PAL_BALDES = fundir([[caja(1.1, 0.14, 1.1, 0, 0.07, 0), 0x9a7448]].concat(
-  [0, 1].flatMap(n => [-0.36, 0, 0.36].flatMap(a => [-0.36, 0, 0.36].flatMap(b => partesBalde(a, 0.14 + n * 0.37, b))))));
-const GEO_PAL_TURRILES = fundir([[caja(1.1, 0.14, 1.1, 0, 0.07, 0), 0x9a7448]].concat(
-  [[-0.26, -0.26], [0.26, -0.26], [-0.26, 0.26], [0.26, 0.26]].flatMap(([a, b]) => partesTurril(a, 0.58, b))));
+const BASE_PAL = [[caja(1.096, 0.14, 1.096, 0, 0.07, 0), 0x9a7448]]; // 4 mm menos que 1,1: hay racks justo en un borde de celda de GRID
+const rejilla = f => [0, 1].flatMap(n => [-0.36, 0, 0.36].flatMap((a, ka) => [-0.36, 0, 0.36].flatMap((b, kb) => f(a, 0.14 + n * 0.37, b, n * 9 + ka * 3 + kb))));
+const GEO_PAL_BALDES = fundir(BASE_PAL.concat(rejilla((a, y, b) => partesBalde(a, y, b))));
+const GEO_PAL_PICASSO = fundir(BASE_PAL.concat(rejilla((a, y, b, k) => partesBalde(a, y, b, PICASSO[k % 3]))));
+const GEO_PAL_LATAS = fundir(BASE_PAL.concat(rejilla((a, y, b) => partesLata(a, y, b))));
+const GEO_PAL_TURRILES = fundir(BASE_PAL.concat(
+  [[-0.235, -0.235], [0.235, -0.235], [-0.235, 0.235], [0.235, 0.235]].flatMap(([a, b]) => partesTurril(a, 0.58, b)))); // aros dentro de los 1,1 m del pallet: la grilla de obstáculos no cambia
+const GEO_PAL_SACOS = fundir(BASE_PAL.concat([0, 1, 2].flatMap(n => [-0.24, 0.24].map(d => // sacos blancos de materia prima, trabados por capa
+  [n % 2 ? caja(0.46, 0.2, 0.98, d, 0.25 + n * 0.21, 0) : caja(0.98, 0.2, 0.46, 0, 0.25 + n * 0.21, d), n % 2 ? 0xe9e5da : 0xf1eee6]))));
 function paletaEstatica(x, y, z, colorCarga, alto){ // decorado: materia prima en sacos (alto < 0,9) o producto de la marca
-  if (alto < 0.9){
-    IB(1.1, 0.14, 1.1, MAT.madera, x, y + 0.07, z);
-    IB(0.98, alto, 0.98, M(colorCarga), x, y + 0.14 + alto / 2, z);
-    IB(1.03, alto + 0.02, 1.03, MAT.film, x, y + 0.14 + alto / 2, z);
-    return;
-  }
-  const turr = Math.round(x * 3 + z * 7 + y * 5) % 3 === 0;
-  inst(turr ? GEO_PAL_TURRILES : GEO_PAL_BALDES, MAT_VC, x, y, z, 1, 1, 1);
-  IB(1.13, 1.05, 1.13, MAT.film, x, y + 0.14 + 0.52, z);
+  if (alto < 0.9){ inst(GEO_PAL_SACOS, MAT_VC, x, y, z, 1, 1, 1); return; } // materia prima: sacos sin film
+  // producto terminado: sobre todo baldes; turriles y latas intercalados; un pallet Picasso de acento cada tanto
+  const h = Math.abs(Math.round(x * 3 + z * 7 + y * 5)), geo = h % 11 === 0 ? GEO_PAL_PICASSO : h % 3 === 0 ? GEO_PAL_TURRILES : h % 4 === 1 ? GEO_PAL_LATAS : GEO_PAL_BALDES;
+  inst(geo, MAT_VC, x, y, z, 1, 1, 1);
+  IB(1.03, 1.05, 1.03, MAT.film, x, y + 0.14 + 0.52, z); // 1,03 como antes: GRID cuenta también las instancias transparentes
 }
 
 // ---------- Terreno, vialidad exterior, caseta, parqueo 8 lugares, báscula y andenes ----------
@@ -2719,15 +2729,16 @@ G.add(barrera);
 
 // Parqueo de 8 lugares numerados
 const slotsPatio = [];
+const MAT_LINEA_PISO = M(0xc8d0d8, { roughness:0.6 }), MAT_LINEA_BLANCA = M(0xe9ecef, { roughness:0.6 });
 (function buildParqueo(){
   let n = 0;
   // Filas a 14 m del carril (antes 11): el que salía de reversa tocaba con la cola al de enfrente y los dos se
   // esperaban (atasco del 9-dic). Ahora la cola del estacionado queda a 7,65 m del carril y la del que sale llega a 6,75 m.
   for (const z of [14, -14]){
     for (const x of [-38, -31, -24, -17]){
-      lineaPiso(0.22, 8.2, x - 2.1, z, 0xc8d0d8);
-      lineaPiso(0.22, 8.2, x + 2.1, z, 0xc8d0d8);
-      lineaPiso(4.4, 0.22, x, z - 4.1, 0xc8d0d8);
+      // líneas pintadas como instancias (misma huella que los planos de lineaPiso; 1 llamada para todo el parqueo)
+      IB(0.22, 0.004, 8.2, MAT_LINEA_PISO, x - 2.1, 0.03, z); IB(0.22, 0.004, 8.2, MAT_LINEA_PISO, x + 2.1, 0.03, z);
+      IB(4.4, 0.004, 0.22, MAT_LINEA_PISO, x, 0.03, z - 4.1);
       slotsPatio.push({ x, z, libre:true, n:++n });
       const cvN = document.createElement("canvas"); cvN.width = cvN.height = 128;
       const gx = cvN.getContext("2d");
@@ -2787,8 +2798,8 @@ for (let i = 0; i < 11; i++){
   const x = 19 + i * 7.8;
   [-1, 1].forEach(s => {
     [21.25, 20.75].forEach(oz => {
-      B(3.0, 1.8, 0.1, MAT_VENTANA, x, 3.7, s * oz);
-      B(3.2, 0.14, 0.18, 0x4b5560, x, 2.75, s * oz);
+      IB(3.0, 1.8, 0.1, MAT_VENTANA, x, 3.7, s * oz); // instancias: 88 llamadas de dibujo menos en la fachada
+      IB(3.2, 0.14, 0.18, 0x4b5560, x, 2.75, s * oz);
     });
   });
 }
@@ -2796,8 +2807,8 @@ for (let j = 0; j < 4; j++){
   const z = -15 + j * 10;
   if (Math.abs(z) < 3) continue;
   [NX1 + 0.25, NX1 - 0.25].forEach(ox => {
-    B(0.1, 1.8, 3.0, MAT_VENTANA, ox, 3.7, z);
-    B(0.18, 0.14, 3.2, 0x4b5560, ox, 2.75, z);
+    IB(0.1, 1.8, 3.0, MAT_VENTANA, ox, 3.7, z);
+    IB(0.18, 0.14, 3.2, 0x4b5560, ox, 2.75, z);
   });
 }
 // Puerta principal de personal (sur, junto a despacho/almacén) y puerta este
@@ -2937,7 +2948,7 @@ B(12, 0.25, 0.4, MAT_SARD, -14, 0.12, -34.2, G, false); B(12, 0.25, 0.4, MAT_SAR
 B(NLX + 0.6, 0.12, 2.6, MAT.hormigon, NCX, 0.06, 22.9, G, false);
 B(2.6, 0.12, 6, MAT.hormigon, 21, 0.06, 27.0, G, false);
 B(54, 0.08, 18, MAT.asfalto, 49, 0.01, 37, G, false);
-for (let k = 0; k <= 11; k++) [31.5, 42.5].forEach(z => lineaPiso(0.15, 4.6, 25.5 + k * 4.4, z, 0xe9ecef));
+for (let k = 0; k <= 11; k++) [31.5, 42.5].forEach(z => IB(0.15, 0.004, 4.6, MAT_LINEA_BLANCA, 25.5 + k * 4.4, 0.03, z));
 const GEO_AUTO = fundir([
   [caja(1.8, 0.62, 4.3, 0, 0.62, 0), 0xffffff], [caja(1.62, 0.55, 2.3, 0, 1.2, -0.2), 0x26323c],
   [caja(1.64, 0.08, 2.2, 0, 1.5, -0.2), 0xffffff],
@@ -3071,7 +3082,7 @@ B(NX1 - 26, 0.04, 5.8, M(0x8b9196, { map:TX.epoxi, roughness:0.35 }), (26 + NX1)
   B(NX1 - 26, 0.04, 0.12, 0xf2c230, (26 + NX1) / 2, 0.16, s * 2.75, G, false);
   B(NX1 - 26, 0.04, 0.12, 0xf2c230, (26 + NX1) / 2, 0.16, s * 1.55, G, false);
 });
-for (let x = 28; x <= NX1 - 2; x += 3) B(1.5, 0.03, 0.14, 0xf4f6f7, x, 0.16, 0, G, false);
+for (let x = 28; x <= NX1 - 2; x += 3) IB(1.5, 0.03, 0.14, 0xf4f6f7, x, 0.16, 0);
 sgn("PASILLO PEATONAL", 55.5, 0.18, 2.15, 4.6, 0, true, "none", "#eef3ef");
 sgn("PASILLO PEATONAL", 62, 0.18, -2.15, 4.6, 0, true, "none", "#eef3ef");
 sgn("VÍA DE MONTACARGAS", 29.5, 0.18, 0, 5, 0, true, "none", "#f2c230");
@@ -3101,7 +3112,7 @@ function rw(i){
   const a = AR[i], g = new THREE.Group(), n = Math.min(8, a.c);
   WS[i] = { g, torso:[], brazoL:[], brazoR:[], p:[] };
   for (let j = 0; j < n; j++){
-    const p = persona({ chaleco:0x8aa0ae, casco:(i === 7 || i === 8) ? null : (i === 6 ? 0xf2c230 : 0xffffff), barbijo:i <= 3 || i === 7 });
+    const p = persona({ chaleco:0x8aa0ae, casco:(i === 7 || i === 8) ? null : 0xfbd94d, barbijo:i <= 3 || i === 7 });
     const q = ptsOf(i, j);
     p.position.set(q[0][0], 0, q[0][1]);
     g.add(p);
@@ -3289,7 +3300,7 @@ AR.forEach((a, i) => {
 
   // Cola visible de lotes: tambores de 200 L del color del área (hasta 14 por área)
   // Una InstancedMesh por área (14 tambores): la cola visible se fija con .count (1 llamada de dibujo en vez de 14)
-  const geoQ = i <= 2 ? GEO_TURRIL : i <= 4 ? GEO_BALDES4 : i <= 6 ? GEO_PAL_BALDES : i === 7 ? GEO_LATAS3 : GEO_BALDES4;
+  const geoQ = i <= 2 ? GEO_TURRIL : i === 3 ? GEO_LATAS18_4 : i === 4 ? GEO_BALDES4 : i <= 6 ? GEO_PAL_BALDES : i === 7 ? GEO_LATAS3 : GEO_BALDES4;
   Q[i] = new THREE.InstancedMesh(geoQ, MAT_VC, 14);
   for (let j = 0; j < 14; j++){
     const qx = i === 6 ? 24.2 + (j % 4) * 0.9 : x0 + 2.0 + (j % 7) * 1.25;
